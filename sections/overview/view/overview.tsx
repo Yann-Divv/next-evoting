@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react"
 import PageContainer from '@/components/layout/page-container';
 import { Button } from '@/components/ui/button';
+import { toast } from "@/components/ui/use-toast"
 import {
   Card,
   CardContent,
@@ -13,8 +14,7 @@ import {
 import Link from 'next/link'
 import { BarChart, Calendar, HelpCircle, Info, Users } from 'lucide-react'
 import ElectionCountdown from '../election-countdown'
-import { doc, getDoc } from "firebase/firestore"
-import { db } from "@/lib/firebase"
+ 
 
 export default function OverViewPage() {
   // election date countdown
@@ -23,15 +23,24 @@ export default function OverViewPage() {
 
   useEffect(() => {
     const fetchElection = async () => {
-      const docSnap = await getDoc(doc(db, "election", "settings"))
-      if (docSnap.exists()) {
-        const data = docSnap.data()
-        if (data?.schedule?.from && data?.schedule?.to) {
-          setSchedule({
-            from: new Date(data.schedule.from),
-            to: new Date(data.schedule.to),
-          })
+      try {
+        const res = await fetch('/api/election/settings')
+        if (res.ok) {
+          const data = await res.json()
+          if (data?.schedule?.from && data?.schedule?.to) {
+            setSchedule({
+              from: new Date(data.schedule.from),
+              to: new Date(data.schedule.to),
+            })
+          }
         }
+      } catch (error) {
+        toast({
+          title: "Gagal memuat jadwal pemilu",
+          description:
+            error instanceof Error ? error.message : "Periksa koneksi atau konfigurasi server.",
+          variant: "destructive",
+        })
       }
     }
 
@@ -49,8 +58,8 @@ export default function OverViewPage() {
         <div className="max-w-4xl mx-auto">
           <Card className="mb-8">
             <CardHeader>
-              <CardTitle className="text-3xl font-bold text-center">Welcome to the 2025 General Election for HIMATIF</CardTitle>
-              <CardDescription className="text-center text-lg">Your vote shapes our future. Make it count!</CardDescription>
+              <CardTitle className="text-3xl font-bold text-center">Selamat Datang di E-Voting BEM UPB</CardTitle>
+              <CardDescription className="text-center text-lg">Ayo berpartisipasi dalam pemungutan suara di era Teknologi Modern!</CardDescription>
             </CardHeader>
           </Card>
 
@@ -59,11 +68,11 @@ export default function OverViewPage() {
               <CardHeader>
                 <CardTitle className="flex items-center">
                   <Info className="mr-2" />
-                  Election Overview
+                  Overview
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p>The Election for the Himatif Chairperson marks an important moment for our student association. This year, we are implementing a secure and decentralized e-voting system to enhance accessibility, transparency, and efficiency in the voting process.</p>
+                <p>Tingkatkan partisipasi dalam berdemokrasi di pemungutan suara pemilihan Presiden BEM Universitas Putra Bangsa! Dengan platform ini, anda telah bergabung dalam Universitas Putra Bangsa yang menuju demokrasi Modern, transparan dan aman</p>
               </CardContent>
             </Card>
             <ElectionCountdown 
@@ -77,15 +86,15 @@ export default function OverViewPage() {
 
           <Card className="mt-6">
             <CardHeader>
-              <CardTitle>How to Vote</CardTitle>
+              <CardTitle>Cara melakukan vote:</CardTitle>
             </CardHeader>
             <CardContent>
               <ol className="list-decimal list-inside space-y-2">
-                <li>Ensure you re registered to vote</li>
-                <li>Review the list of candidates and their platforms</li>
-                <li>On voting day, log in to the e-voting system</li>
-                <li>Cast your vote securely</li>
-                <li>Receive a confirmation of your vote</li>
+                <li>Pastikan sudah anda sudah Login</li>
+                <li>Klik connect wallet di menu profil atas</li>
+                <li>Klik menu vote di menu sidebar</li>
+                <li>Pilih kandidat yang ingin anda vote</li>
+                <li>Anda dapat memantau progress dan hasil vote ketika waktu pemungutan selesai</li>
               </ol>
             </CardContent>
             <CardFooter>
@@ -106,7 +115,7 @@ export default function OverViewPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p>Learn about the candidates running in this election and their platforms.</p>
+                <p>Pelajari tentang para kandidat yang maju dalam pemilihan ini dan platform mereka.</p>
               </CardContent>
               <CardFooter>
                 <Button asChild variant="outline" className="w-full">
@@ -119,11 +128,11 @@ export default function OverViewPage() {
               <CardHeader>
                 <CardTitle className="flex items-center">
                   <BarChart className="mr-2" />
-                  Live Results
+                  Live Progress
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p>Check the latest election results as they come in (available after polls close).</p>
+                <p>Cek progress terbaru voting dan final results setelah waktu pemungutan suara selesai.</p>
               </CardContent>
               <CardFooter>
                 <Button asChild variant="outline" className="w-full">
@@ -140,7 +149,7 @@ export default function OverViewPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p>Get assistance with registration, voting process, or technical issues.</p>
+                <p>Jangan ragu untuk bertanya terkait masalah dan kendala teknis yang anda alami dalam sistem voting ini!</p>
               </CardContent>
               <CardFooter>
                 <Button asChild variant="outline" className="w-full">

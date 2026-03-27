@@ -2,47 +2,7 @@ import { NextResponse, NextRequest } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import bcrypt from "bcrypt";
 
-// Helper function untuk validasi NIM
-const validateUMSEmail = (email: string): { isValid: boolean; error?: string } => {
-  // Basic email format check
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailRegex.test(email)) {
-    return { isValid: false, error: "Please enter a valid email address." };
-  }
-
-  // Extract NIM from email
-  const emailParts = email.split('@');
-  if (emailParts.length !== 2) {
-    return { isValid: false, error: "Invalid email format." };
-  }
-
-  const nim = emailParts[0];
-  const domain = emailParts[1];
-
-  // Check domain
-  if (domain !== 'student.ums.ac.id') {
-    return { isValid: false, error: "Email must use @student.ums.ac.id domain." };
-  }
-
-  // Check NIM length (must be exactly 10 characters)
-  if (nim.length !== 10) {
-    return { isValid: false, error: "Student number must be exactly 10 characters." };
-  }
-
-  // Check first character (must be a-l)
-  const firstChar = nim[0].toLowerCase();
-  if (!/^[a-l]$/.test(firstChar)) {
-    return { isValid: false, error: "Student number must start with letter a-l." };
-  }
-
-  // Check remaining 9 characters (must be digits)
-  const numbers = nim.slice(1);
-  if (!/^\d{9}$/.test(numbers)) {
-    return { isValid: false, error: "Student number must have 9 digits after the first letter." };
-  }
-
-  return { isValid: true };
-};
+const isValidEmail = (email: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
 // GET all users with pagination and search
 export async function GET(request: NextRequest) {
@@ -102,7 +62,7 @@ export async function GET(request: NextRequest) {
   }
 }
 
-// POST create a new user by admin: must be email student ums
+// POST create a new user by admin
 export async function POST(request: Request) {
   try {
     const { name, email, password } = await request.json();
@@ -111,12 +71,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "All fields are required." }, { status: 400 });
     }
 
-    // Validasi format email UMS
-    const emailValidation = validateUMSEmail(email);
-    if (!emailValidation.isValid) {
-      return NextResponse.json({ 
-        error: emailValidation.error 
-      }, { status: 400 });
+    if (!isValidEmail(email)) {
+      return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
     }
 
     // Validasi password

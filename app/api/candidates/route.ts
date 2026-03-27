@@ -2,6 +2,8 @@ import { prisma } from '@/lib/prisma';
 import { NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase'
 
+export const runtime = 'nodejs'
+
 // GET
 export async function GET() {
   try {
@@ -22,6 +24,10 @@ export async function POST(request: Request) {
   const bio = formData.get('bio') as string
   const file = formData.get('image') as File
 
+  if (!name || !party || !bio) {
+    return NextResponse.json({ error: 'Name, party, and bio are required' }, { status: 400 })
+  }
+
   if (!file || typeof file === 'string') {
     return NextResponse.json({ error: 'No image uploaded' }, { status: 400 })
   }
@@ -37,11 +43,17 @@ export async function POST(request: Request) {
     })
 
   if (error) {
-    console.error('Upload error:', error);
-    return NextResponse.json({ error: error.message }, { status: 500 })
+    const statusCode = typeof (error as any)?.statusCode === 'number' ? (error as any).statusCode : 500
+    return NextResponse.json(
+      {
+        error: error.message,
+      },
+      { status: statusCode }
+    )
   }
 
-  const imageUrl = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/uploads/${fileName}`
+  const { data: urlData } = supabase.storage.from('uploads').getPublicUrl(fileName)
+  const imageUrl = urlData.publicUrl
 
   const newCandidate = await prisma.candidate.create({
     data: {

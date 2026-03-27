@@ -74,3 +74,12 @@ model EligibleVoter {
   name    String
   faculty String
 }
+
+model ElectionSetting {
+  id               String   @id
+  isElectionActive Boolean  @default(false)
+  scheduleFrom     DateTime?
+  scheduleTo       DateTime?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}

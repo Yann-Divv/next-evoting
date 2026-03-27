@@ -164,43 +164,11 @@ export default function UsersManagementPage() {
   // validate email ums student
   const validateEmail = (email: string) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    const umsStudentRegex = /^[a-l]\d{9}@student\.ums\.ac\.id$/;
     
     if (!emailRegex.test(email)) {
       return "Please enter a valid email address";
     }
-    
-    if (!umsStudentRegex.test(email)) {
-      return "Your email is not a valid UMS student email.";
-    }
-    
     return null;
-  };
-
-  // Tambahkan helper function untuk validasi NIM
-  const validateNIM = (email: string) => {
-    if (!email.includes('@')) return false;
-    
-    const nim = email.split('@')[0];
-    
-    // Cek panjang NIM (10 karakter)
-    if (nim.length !== 10) {
-      return false;
-    }
-    
-    // Cek karakter pertama (a-l)
-    const firstChar = nim[0].toLowerCase();
-    if (!/^[a-l]$/.test(firstChar)) {
-      return false;
-    }
-    
-    // Cek 9 karakter sisanya adalah angka
-    const numbers = nim.slice(1);
-    if (!/^\d{9}$/.test(numbers)) {
-      return false;
-    }
-    
-    return true;
   };
 
   // add user
@@ -227,8 +195,6 @@ export default function UsersManagementPage() {
       const emailError = validateEmail(newUser.email);
       if (emailError) {
         errors.email = emailError;
-      } else if (!validateNIM(newUser.email)) {
-        errors.email = "Student number must be 10 characters: first letter (a-l) + 9 digits";
       }
     }
     
@@ -461,7 +427,7 @@ export default function UsersManagementPage() {
                       setFormErrors({ ...formErrors, email: undefined });
                     }
                   }}
-                  placeholder="l200210000@student.ums.ac.id"
+                  placeholder="user@gmail.com"
                   className={formErrors.email ? "border-red-500 focus:border-red-500" : ""}
                 />
                 {formErrors.email && (

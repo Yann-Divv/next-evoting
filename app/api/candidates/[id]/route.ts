@@ -4,6 +4,8 @@ import { supabase } from '@/lib/supabase'
 import { writeFile } from 'fs/promises';
 import path from 'path';
 
+export const runtime = 'nodejs'
+
 // PUT kode untuk mengedit candidate dan gambarnya disimpan di supabase --prod
 export async function PUT(req: Request, { params }: { params: { id: string } }) {
   const formData = await req.formData()
@@ -51,8 +53,8 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
       })
 
     if (uploadError) {
-      console.error('Gagal upload ke Supabase:', uploadError)
-      return NextResponse.json({ error: 'Gagal upload gambar' }, { status: 500 })
+      const statusCode = typeof (uploadError as any)?.statusCode === 'number' ? (uploadError as any).statusCode : 500
+      return NextResponse.json({ error: uploadError.message }, { status: statusCode })
     }
 
     const { data: urlData } = supabase.storage.from('uploads').getPublicUrl(fileName)

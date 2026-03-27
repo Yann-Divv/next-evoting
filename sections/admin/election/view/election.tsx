@@ -7,7 +7,6 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { format } from "date-fns"
 import { CalendarIcon } from "lucide-react"
-import { DateRange } from "react-day-picker"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
 import { toast } from "@/components/ui/use-toast"
@@ -21,8 +20,6 @@ import {
   FormMessage,
 } from "@/components/ui/form"
 import { Button } from "@/components/ui/button"
-import { Switch } from "@/components/ui/switch"
-import { Calendar } from "@/components/ui/calendar"
 import { DateTimePicker } from "../date-picker"
 import {
   Popover,
@@ -41,10 +38,7 @@ import {
   AlertDialogCancel,
   AlertDialogAction,
 } from "@/components/ui/alert-dialog"
-import { db } from "@/lib/firebase"
-import { doc, setDoc, getDoc } from "firebase/firestore"
 import { Breadcrumbs } from "@/components/breadcrumbs"
-
 
 const FormSchema = z.object({
   isElectionActive: z.boolean(),
@@ -58,7 +52,18 @@ const FormSchema = z.object({
   }),
 })
 
+type Candidate = {
+  id: number
+  name: string
+  party: string
+  image: string
+  bio: string
+}
+
 export default function ElectionManagementPage() {
+  const [step, setStep] = useState<0 | 1 | 2>(0)
+  const [candidates, setCandidates] = useState<Candidate[]>([])
+  const [selectedIds, setSelectedIds] = useState<number[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [initialSchedule, setInitialSchedule] = useState({
     isElectionActive: true,
@@ -68,67 +73,104 @@ export default function ElectionManagementPage() {
     },
   });
 
+  const form = useForm<z.infer<typeof FormSchema>>({
+    resolver: zodResolver(FormSchema),
+    defaultValues: initialSchedule,
+  })
+
   // Breadcrumbs data
   const breadcrumbItems = [
     { title: 'Dashboard', link: '/admin' },
     { title: 'Election Management', link: '/admin/election' },
   ];
 
+  // Load candidates for Step 1
   useEffect(() => {
-    const fetchElectionSettings = async () => {
-      const docSnap = await getDoc(doc(db, "election", "settings"));
-      if (docSnap.exists()) {
-        const data = docSnap.data();
-        setInitialSchedule({
-          isElectionActive: data.isElectionActive,
-          schedule: {
-            from: new Date(data.schedule.from),
-            to: new Date(data.schedule.to),
-          },
-        });
-        form.reset({
-          isElectionActive: data.isElectionActive,
-          schedule: {
-            from: new Date(data.schedule.from),
-            to: new Date(data.schedule.to),
-          },
-        });
+    (async () => {
+      try {
+        const res = await fetch('/api/candidates')
+        if (res.ok) {
+          const data = await res.json()
+          setCandidates(data ?? [])
+          setSelectedIds((data ?? []).map((c: Candidate) => c.id))
+        }
+      } catch (e) {
+        // ignore
       }
-      setIsLoading(false)
-    };
+    })()
+  }, [])
 
-    fetchElectionSettings();
-  }, []);
+  useEffect(() => {
+    let cancelled = false
 
+    ;(async () => {
+      try {
+        const res = await fetch('/api/election/settings')
+        if (cancelled) return
+        if (res.ok) {
+          const data = await res.json()
+          if (data?.schedule?.from && data?.schedule?.to) {
+            const nextValues = {
+              isElectionActive: Boolean(data.isElectionActive),
+              schedule: {
+                from: new Date(data.schedule.from),
+                to: new Date(data.schedule.to),
+              },
+            }
+            setInitialSchedule(nextValues)
+            form.reset(nextValues)
+          }
+        } 
+      } catch (error) {
+        if (cancelled) return
+        toast({
+          title: "Gagal memuat pengaturan pemilu",
+          description:
+            error instanceof Error ? error.message : "Periksa koneksi atau konfigurasi server.",
+          variant: "destructive",
+        })
+      } finally {
+        if (!cancelled) setIsLoading(false)
+      }
+    })()
 
-  const form = useForm<z.infer<typeof FormSchema>>({
-    resolver: zodResolver(FormSchema),
-    defaultValues: initialSchedule,
-    // {
-    //   isElectionActive: true,
-    //   schedule: {
-    //     from: new Date(),
-    //     to: new Date(new Date().setDate(new Date().getDate() + 7)),
-    //   },
-    // },
-  })
+    return () => {
+      cancelled = true
+    }
+  }, [form])
 
   const [isDialogOpen, setIsDialogOpen] = useState(false)
 
   // Handler untuk submit form tanpa validation cek
   const onSubmit = async (data: z.infer<typeof FormSchema>) => {
-    await setDoc(doc(db, "election", "settings"), {
-      isElectionActive: data.isElectionActive,
-      schedule: {
-        from: data.schedule.from.toISOString(),
-        to: data.schedule.to.toISOString(),
-      },
-    })
+    try {
+      await fetch('/api/election/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          isElectionActive: data.isElectionActive,
+          schedule: {
+            from: data.schedule.from.toISOString(),
+            to: data.schedule.to.toISOString(),
+          },
+        })
+      })
 
-    toast({
-      title: "Election settings applied",
-      description: "Election settings have been updated successfully.",
-    })
+      toast({
+        title: "Election settings applied",
+        description: "Election settings have been updated successfully.",
+      })
+      setStep(2)
+      setIsDialogOpen(true)
+    } catch (error) {
+      toast({
+        title: "Gagal menyimpan pengaturan pemilu",
+        description:
+          error instanceof Error ? error.message : "Periksa koneksi atau konfigurasi server.",
+        variant: "destructive",
+      })
+      throw error
+    }
   }
 
   // implementasi untuk validation check
@@ -290,203 +332,174 @@ export default function ElectionManagementPage() {
       )
     }
 
+  const renderStepHeader = () => (
+    <div className="flex items-center gap-2 text-sm">
+      <div className={cn("rounded-full px-2 py-1", step === 0 ? "bg-primary text-primary-foreground" : "bg-muted")}>1. Candidates</div>
+      <div className={cn("rounded-full px-2 py-1", step === 1 ? "bg-primary text-primary-foreground" : "bg-muted")}>2. Schedule</div>
+      <div className={cn("rounded-full px-2 py-1", step === 2 ? "bg-primary text-primary-foreground" : "bg-muted")}>3. Confirm</div>
+    </div>
+  )
+
+  const SelectedCandidates = () => {
+    const selected = candidates.filter(c => selectedIds.includes(c.id))
+    return (
+      <div className="space-y-2">
+        {selected.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No candidates selected.</p>
+        ) : (
+          <ul className="list-disc ml-5">
+            {selected.map(c => (
+              <li key={c.id}>{c.name} — {c.party}</li>
+            ))}
+          </ul>
+        )}
+      </div>
+    )
+  }
+
   return (
     <PageContainer scrollable={true}>
       <div className="space-y-4">
         <Breadcrumbs items={breadcrumbItems} />
-        <h1 className="text-3xl font-bold tracking-tight">Election Management</h1>
+        <div className="flex items-center justify-between">
+          <h1 className="text-3xl font-bold tracking-tight">Election Setup</h1>
+          {renderStepHeader()}
+        </div>
             <p className="text-sm text-muted-foreground">
-              Manage election schedule for the current election.
+              Configure candidates, schedule, and start the election.
             </p>
-            <Form {...form}>
-            <form
-              onSubmit={form.handleSubmit(onSubmit)}
-              className="space-y-6"
-            >
-              {/* Election Status */}
-              {/* <FormField
-                control={form.control}
-                name="isElectionActive"
-                render={({ field }) => (
-                  <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
-                    <div className="space-y-0.5">
-                      <FormLabel className="text-base">Election Status</FormLabel>
-                      <FormDescription>
-                        Enable or disable the election process.
-                      </FormDescription>
-                    </div>
-                    <FormControl>
-                      <Switch
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
-                      />
-                    </FormControl>
-                  </FormItem>
-                )}
-              /> */}
 
-              {/* Election Schedule */}
-              {/* <FormField
-                control={form.control}
-                name="schedule"
-                render={({ field }) => (
-                  <FormItem className="rounded-lg border p-4">
-                    <FormLabel className="text-base mb-2 block">Election Schedule</FormLabel>
-                    <FormDescription>
-                        Set Date schedule for the election start and finished.
-                      </FormDescription>
-                    <FormControl>
-                      <Popover>
-                        <PopoverTrigger asChild>
-                          <Button
-                            variant={"outline"}
-                            className={cn(
-                              "w-full justify-start text-left font-normal",
-                              !field.value && "text-muted-foreground"
-                            )}
-                          >
-                            <CalendarIcon className="mr-2 h-4 w-4" />
-                            {field.value?.from ? (
-                              field.value.to ? (
-                                <>
-                                  {format(field.value.from, "LLL dd, y")} -{" "}
-                                  {format(field.value.to, "LLL dd, y")}
-                                </>
-                              ) : (
-                                format(field.value.from, "LLL dd, y")
-                              )
-                            ) : (
-                              <span>Pick a date range</span>
-                            )}
-                          </Button>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0" align="start">
-                          <Calendar
-                            initialFocus
-                            mode="range"
-                            defaultMonth={field.value?.from}
-                            selected={field.value}
-                            onSelect={field.onChange}
-                            numberOfMonths={2}
-                          />
-                        </PopoverContent>
-                      </Popover>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              /> */}
-
-              {/* Start Date & Time */}
-              <FormField
-                control={form.control}
-                name="schedule.from"
-                render={({ field }) => (
-                  <FormItem className="rounded-lg border p-4">
-                    <FormLabel className="text-base mb-2 block">
-                      Election Start
-                    </FormLabel>
-                    <FormDescription>
-                      Set when the election will start.
-                    </FormDescription>
-                    <FormControl>
-                      <DateTimePicker
-                        label="Start"
-                        value={field.value}
-                        onChange={field.onChange}
-                        placeholder="Select start date and time"
-                        minDate={new Date()}
-                        id="election-start"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              {/* End Date & Time */}
-              <FormField
-                control={form.control}
-                name="schedule.to"
-                render={({ field }) => (
-                  <FormItem className="rounded-lg border p-4">
-                    <FormLabel className="text-base mb-2 block">
-                      Election End
-                    </FormLabel>
-                    <FormDescription>
-                      Set when the election will end.
-                    </FormDescription>
-                    <FormControl>
-                      <DateTimePicker
-                        label="End"
-                        value={field.value}
-                        onChange={field.onChange}
-                        placeholder="Select end date and time"
-                        minDate={form.watch("schedule.from") || new Date()}
-                        id="election-end"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              {/* Schedule Summary */}
-              {/* <div className="rounded-lg border p-4 bg-gray-50 dark:bg-gray-900">
-                <h3 className="text-base font-medium mb-2">Election Schedule Summary</h3>
-                <div className="space-y-2 text-sm">
-                  <p>
-                    <span className="font-medium">Start:</span>{" "}
-                    {form.watch("schedule.from") 
-                      ? format(form.watch("schedule.from"), "EEEE, MMMM d, yyyy 'at' h:mm aa")
-                      : "Not set"
-                    }
-                  </p>
-                  <p>
-                    <span className="font-medium">End:</span>{" "}
-                    {form.watch("schedule.to") 
-                      ? format(form.watch("schedule.to"), "EEEE, MMMM d, yyyy 'at' h:mm aa")
-                      : "Not set"
-                    }
-                  </p>
-                  {form.watch("schedule.from") && form.watch("schedule.to") && (
-                    <p className="text-blue-600 dark:text-blue-400">
-                      <span className="font-medium">Duration:</span>{" "}
-                      {Math.ceil(
-                        (form.watch("schedule.to").getTime() - form.watch("schedule.from").getTime()) 
-                        / (1000 * 60 * 60 * 24)
-                      )}{" "}
-                      day(s)
-                    </p>
+            {/* Step Content */}
+            {step === 0 && (
+              <div className="rounded-lg border p-4 space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="text-lg font-semibold">Select Candidates</h2>
+                    <p className="text-sm text-muted-foreground">Choose the candidates to include in this election.</p>
+                  </div>
+                  <div className="text-sm text-muted-foreground">Selected: {selectedIds.length}</div>
+                </div>
+                <div className="space-y-2">
+                  {candidates.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">No candidates found. Add candidates first in the Candidates menu.</p>
+                  ) : (
+                    candidates.map(c => (
+                      <label key={c.id} className="flex items-center gap-3 rounded-md border p-3">
+                        <input
+                          type="checkbox"
+                          checked={selectedIds.includes(c.id)}
+                          onChange={(e) => {
+                            const checked = e.target.checked
+                            setSelectedIds(prev => {
+                              if (checked) {
+                                return prev.includes(c.id) ? prev : [...prev, c.id]
+                              } else {
+                                return prev.filter(id => id !== c.id)
+                              }
+                            })
+                          }}
+                        />
+                        <span className="font-medium">{c.name}</span>
+                        <span className="text-xs text-muted-foreground">— {c.party}</span>
+                      </label>
+                    ))
                   )}
                 </div>
-              </div> */}
-
-          <div className="flex justify-end">
-                <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                  <AlertDialogTrigger asChild>
-                    <Button type="button">Apply Changes</Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>Apply Election Settings?</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        This will update the election status and schedule. Are you sure?
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>Cancel</AlertDialogCancel>
-                      <AlertDialogAction
-                        onClick={handleConfirmSubmit}
-                      >
-                        Confirm
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
+                <div className="flex justify-end gap-2">
+                  <Button variant="outline" onClick={() => window.open('/admin/candidates', '_blank')}>Manage Candidates</Button>
+                  <Button onClick={() => setStep(1)} disabled={candidates.length === 0 || selectedIds.length === 0}>Next</Button>
+                </div>
               </div>
-            </form>
-          </Form>
+            )}
+
+            {step === 1 && (
+              <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                  <FormField
+                    control={form.control}
+                    name="schedule.from"
+                    render={({ field }) => (
+                      <FormItem className="rounded-lg border p-4">
+                        <FormLabel className="text-base mb-2 block">
+                          Election Start
+                        </FormLabel>
+                        <FormDescription>
+                          Set when the election will start.
+                        </FormDescription>
+                        <FormControl>
+                          <DateTimePicker
+                            label="Start"
+                            value={field.value}
+                            onChange={field.onChange}
+                            placeholder="Select start date and time"
+                            minDate={new Date()}
+                            id="election-start"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="schedule.to"
+                    render={({ field }) => (
+                      <FormItem className="rounded-lg border p-4">
+                        <FormLabel className="text-base mb-2 block">
+                          Election End
+                        </FormLabel>
+                        <FormDescription>
+                          Set when the election will end.
+                        </FormDescription>
+                        <FormControl>
+                          <DateTimePicker
+                            label="End"
+                            value={field.value}
+                            onChange={field.onChange}
+                            placeholder="Select end date and time"
+                            minDate={form.watch("schedule.from") || new Date()}
+                            id="election-end"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <div className="flex justify-between">
+                    <Button type="button" variant="outline" onClick={() => setStep(0)}>Back</Button>
+                    <Button type="submit">Next</Button>
+                  </div>
+                </form>
+              </Form>
+            )}
+
+            <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Confirm Election Settings</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Review candidates and schedule before starting the election.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <div className="space-y-4 py-2">
+                  <div>
+                    <h3 className="font-semibold mb-1">Candidates</h3>
+                    <SelectedCandidates />
+                  </div>
+                  <div className="text-sm">
+                    <h3 className="font-semibold mb-1">Schedule</h3>
+                    <p>From: {form.getValues("schedule.from")?.toLocaleString()}</p>
+                    <p>To: {form.getValues("schedule.to")?.toLocaleString()}</p>
+                  </div>
+                </div>
+                <AlertDialogFooter>
+                  <AlertDialogCancel onClick={() => setStep(1)}>Back</AlertDialogCancel>
+                  <AlertDialogAction onClick={handleConfirmSubmit}>
+                    Confirm & Start
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
       </div>
     </PageContainer>
   )

@@ -15,8 +15,6 @@ import { toast } from '@/components/ui/use-toast';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Skeleton } from '@/components/ui/skeleton';
 import confetti from 'canvas-confetti'
-import { db } from "@/lib/firebase"
-import { doc, setDoc, getDoc } from "firebase/firestore"
 
 
 type Candidate = {
@@ -249,13 +247,16 @@ export default function VoteViewPage() {
   // fetching vote date
     useEffect(() => {
       const fetchVotingDates = async () => {
-        const docRef = doc(db, "election", "settings")
-        const docSnap = await getDoc(docRef)
-        if (docSnap.exists()) {
-          const data = docSnap.data()
-          setFromDate(new Date(data.schedule.from))
-          setToDate(new Date(data.schedule.to))
+      try {
+        const res = await fetch('/api/election/settings')
+        if (res.ok) {
+          const data = await res.json()
+          if (data?.schedule?.from && data?.schedule?.to) {
+            setFromDate(new Date(data.schedule.from))
+            setToDate(new Date(data.schedule.to))
+          }
         }
+      } catch {}
         setLoadingVoteDate(false)
       }
       fetchVotingDates()

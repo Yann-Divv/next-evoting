@@ -14,8 +14,7 @@ import Image from "next/image"
 import { Progress } from "@/components/ui/progress"
 import { PieGraph } from '../pie-graph'
 import { getVotesForCandidate } from "@/utils/getContract";
-import { db } from "@/lib/firebase"
-import { doc, setDoc, getDoc } from "firebase/firestore"
+import { toast } from "@/components/ui/use-toast"
 
 type Candidate = {
   id: number;
@@ -71,15 +70,27 @@ export default function ResultsViewPage() {
       // fetch schedule
       useEffect(() => {
         const fetchSchedule = async () => {
-          const docSnap = await getDoc(doc(db, "election", "settings"))
-          if (docSnap.exists()) {
-            const data = docSnap.data()
-            if (data?.schedule?.from && data?.schedule?.to) {
-              const from = new Date(data.schedule.from)
-              const to = new Date(data.schedule.to)
-              setSchedule({ from, to })
-              setStatus(determineStatus(from, to))
-            }
+          try {
+        const res = await fetch('/api/election/settings')
+        if (res.ok) {
+          const data = await res.json()
+          if (data?.schedule?.from && data?.schedule?.to) {
+            const from = new Date(data.schedule.from)
+            const to = new Date(data.schedule.to)
+            setSchedule({ from, to })
+            setStatus(determineStatus(from, to))
+            return
+          }
+        }
+            setStatus('before')
+          } catch (error) {
+            setStatus('before')
+            toast({
+              title: "Gagal memuat jadwal pemilu",
+              description:
+            error instanceof Error ? error.message : "Periksa koneksi atau konfigurasi server.",
+              variant: "destructive",
+            })
           }
         }
 

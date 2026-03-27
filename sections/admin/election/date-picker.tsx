@@ -71,9 +71,9 @@ export function DateTimePicker({
   return (
     <div className="flex gap-4">
       <div className="flex flex-col gap-3 flex-1">
-        {/* <Label htmlFor={`${id}-date`} className="px-1">
+        <Label htmlFor={`${id}-date`} className="px-1">
           {label} - Date
-        </Label> */}
+        </Label>
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>
             <Button
@@ -104,9 +104,9 @@ export function DateTimePicker({
       </div>
 
       <div className="flex flex-col gap-3">
-        {/* <Label htmlFor={`${id}-time`} className="px-1">
+        <Label htmlFor={`${id}-time`} className="px-1">
           Time
-        </Label> */}
+        </Label>
         <div className="relative">
           <Clock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
           <Input

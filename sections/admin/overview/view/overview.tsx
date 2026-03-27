@@ -18,8 +18,7 @@ import { Progress } from '@/components/ui/progress';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { getTotalVotesCast } from '@/utils/getContract';
 import { toast } from "@/components/ui/use-toast"
-import { doc, getDoc } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+ 
 
 export default function OverViewPage() {
   const [voterCount, setVoterCount] = useState<number | null>(null)
@@ -106,19 +105,19 @@ export default function OverViewPage() {
   useEffect(() => {
     const fetchElectionSchedule = async () => {
       try {
-        const docSnap = await getDoc(doc(db, "election", "settings"));
-        if (docSnap.exists()) {
-          const data = docSnap.data();
-          const from = new Date(data.schedule.from);
-          const to = new Date(data.schedule.to);
-          const now = new Date();
-
-          setElectionSchedule({ from, to });
-
-          if (now >= from && now <= to) {
-            setElectionStatus("Active");
-          } else {
-            setElectionStatus("Inactive");
+        const res = await fetch('/api/election/settings')
+        if (res.ok) {
+          const data = await res.json()
+          if (data?.schedule?.from && data?.schedule?.to) {
+            const from = new Date(data.schedule.from)
+            const to = new Date(data.schedule.to)
+            const now = new Date()
+            setElectionSchedule({ from, to })
+            if (now >= from && now <= to) {
+              setElectionStatus("Active")
+            } else {
+              setElectionStatus("Inactive")
+            }
           }
         }
       } catch (err) {

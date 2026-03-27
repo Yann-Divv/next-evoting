@@ -47,9 +47,21 @@ async function seedCandidates() {
   console.log('✅ Candidates seeded');
 }
 
+async function seedElectionSetting() {
+  await prisma.electionSetting.upsert({
+    where: { id: 'singleton' },
+    update: {},
+    create: {
+      id: 'singleton',
+      isElectionActive: false
+    }
+  })
+}
+
 async function main() {
   await seedAdmin();
   await seedCandidates();
+  await seedElectionSetting();
 }
 
 main()

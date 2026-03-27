@@ -139,9 +139,14 @@ export default function CandidatesManagementPage() {
       setEditingCandidate(null);
       setSelectedFile(null);
     } else {
+      let message = "Failed to update candidate. Please try again."
+      try {
+        const data = await res.json()
+        message = data?.error || data?.message || message
+      } catch {}
       toast({
         title: "Update Failed",
-        description: "Failed to update candidate. Please try again.",
+        description: message,
         variant: "destructive",
       });
     }
@@ -217,9 +222,14 @@ export default function CandidatesManagementPage() {
         setSelectedFile(null);
         fetchCandidates();
       } else {
+        let message = "Failed to add candidate."
+        try {
+          const data = await res.json()
+          message = data?.error || data?.message || message
+        } catch {}
         toast({
           title: "Error",
-          description: "Failed to add candidate.",
+          description: message,
           variant: "destructive",
         });
       }

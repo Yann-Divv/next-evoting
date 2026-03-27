@@ -248,31 +248,6 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=
 - `GET /api/dashboard/voters` - Get total count of registered voters
 
 
-## 🐳 Docker Deployment
-
-### Using Docker Compose
-
-1. **Build and run**
-   ```bash
-   docker-compose up --build
-   ```
-
-2. **Run in background**
-   ```bash
-   docker-compose up -d
-   ```
-
-### Manual Docker Build
-
-1. **Build image**
-   ```bash
-   docker build -t next-evoting-app .
-   ```
-
-2. **Run container**
-   ```bash
-   docker run -p 3000:3000 next-evoting-app
-   ```
 
 ## 🔐 Authentication
 
