@@ -1,9 +1,11 @@
 // app/api/auth/signup/route.ts
-import { NextResponse } from 'next/server'
-import { hash } from 'bcrypt'
-import { prisma } from '@/lib/prisma'
-import crypto from 'crypto'
-import { sendVerificationEmail } from '@/lib/email'
+import { NextResponse } from 'next/server';
+import { hash } from 'bcrypt';
+import { prisma } from '@/lib/prisma';
+import crypto from 'crypto';
+import { sendVerificationEmail } from '@/lib/email';
+
+export const runtime = 'nodejs';
 
 function isValidEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -17,24 +19,33 @@ export async function POST(req: Request) {
   }
 
   if (!isValidEmail(email)) {
-    return NextResponse.json({ message: 'Please enter a valid email address.' }, { status: 400 });
+    return NextResponse.json(
+      { message: 'Please enter a valid email address.' },
+      { status: 400 }
+    );
   }
 
   // Password validation
   if (password.length < 6) {
-    return NextResponse.json({ message: 'Password must be at least 6 characters.' }, { status: 400 });
+    return NextResponse.json(
+      { message: 'Password must be at least 6 characters.' },
+      { status: 400 }
+    );
   }
 
   // Check if user already exists
   const existingUser = await prisma.user.findUnique({ where: { email } });
   if (existingUser) {
-    return NextResponse.json({ message: 'User already exists' }, { status: 409 });
+    return NextResponse.json(
+      { message: 'User already exists' },
+      { status: 409 }
+    );
   }
 
   // Generate verification token
   const token = crypto.randomBytes(32).toString('hex');
   const tokenExpires = new Date(Date.now() + 1000 * 60 * 60 * 24); // 24 Hours
-  
+
   const hashedPassword = await hash(password, 10);
   const newUser = await prisma.user.create({
     data: {
@@ -46,7 +57,7 @@ export async function POST(req: Request) {
       emailVerified: new Date(),
       verificationToken: token,
       verificationTokenExpiry: tokenExpires
-    },
+    }
   });
 
   try {
@@ -54,7 +65,9 @@ export async function POST(req: Request) {
   } catch (error) {
     console.error('Error sending verification email:', error);
   }
-  
 
-  return NextResponse.json({ message: 'User created successfully.', user: newUser }, { status: 201 });
+  return NextResponse.json(
+    { message: 'User created successfully.', user: newUser },
+    { status: 201 }
+  );
 }

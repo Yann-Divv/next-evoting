@@ -1,5 +1,5 @@
 import { prisma } from '../lib/prisma';
-import bcrypt from 'bcrypt'
+import bcrypt from 'bcrypt';
 
 async function seedAdmin() {
   const hashedPassword = await bcrypt.hash('adminevote', 10);
@@ -13,8 +13,8 @@ async function seedAdmin() {
       password: hashedPassword,
       role: 'admin',
       status: 'Verified',
-      emailVerified: new Date(),
-    },
+      emailVerified: new Date()
+    }
   });
 
   console.log('✅ Admin user seeded');
@@ -24,22 +24,22 @@ async function seedCandidates() {
   await prisma.candidate.createMany({
     data: [
       {
-        "name": "Rizky Pratama",
-        "party": "Bidang Keilmuan dan Penelitian",
-        "image": "https://avatar.iran.liara.run/public/5",
-        "bio": "Rizky Pratama adalah mahasiswa Informatika yang aktif dalam penelitian kecerdasan buatan dan pengembangan teknologi terbaru."
+        name: 'Rindaman',
+        party: 'Bidang Informatika dan Teknologi',
+        image: 'https://avatar.iran.liara.run/public/5',
+        bio: 'Rindaman adalah mahasiswa Informatika yang aktif dalam penelitian kecerdasan buatan dan pengembangan teknologi terbaru.'
       },
       {
-        "name": "Siti Nurhaliza",
-        "party": "Bidang Kemahasiswaan",
-        "image": "https://avatar.iran.liara.run/public/98",
-        "bio": "Siti Nurhaliza adalah mahasiswa Informatika yang peduli pada pengembangan soft skill dan kesejahteraan mahasiswa di kampus."
+        name: 'Amalia Nur Haliza',
+        party: 'Bidang Ketuhanan',
+        image: 'https://avatar.iran.liara.run/public/98',
+        bio: 'Amalia Nur Haliza adalah mahasiswa Ketuhanan yang peduli pada kerohanian'
       },
       {
-        "name": "Andi Wijaya",
-        "party": "Bidang Minat dan Bakat",
-        "image": "https://avatar.iran.liara.run/public/9",
-        "bio": "Andi Wijaya adalah mahasiswa Informatika yang aktif dalam komunitas programming dan hobi mengembangkan game serta aplikasi mobile."
+        name: 'Davy Jones',
+        party: 'Bidang Teknologi',
+        image: 'https://avatar.iran.liara.run/public/9',
+        bio: 'Davy Jones adalah mahasiswa Teknologi yang aktif dalam pengembangan teknologi di lingkungan kampus'
       }
     ]
   });
@@ -53,9 +53,10 @@ async function seedElectionSetting() {
     update: {},
     create: {
       id: 'singleton',
+      name: 'Election 1',
       isElectionActive: false
     }
-  })
+  });
 }
 
 async function main() {

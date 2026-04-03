@@ -29,6 +29,7 @@ model User {
   hasVoted       Boolean  @default(false)
   verificationToken String?
   verificationTokenExpiry DateTime?
+  votes          ElectionVote[]
 }
 
 model Account {
@@ -76,10 +77,28 @@ model EligibleVoter {
 }
 
 model ElectionSetting {
-  id               String   @id
+  id               String   @id @default(cuid())
+  name             String   @default("Election")
   isElectionActive Boolean  @default(false)
   scheduleFrom     DateTime?
   scheduleTo       DateTime?
+  candidateIds     Int[]    @default([])
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
+  votes            ElectionVote[]
+}
+
+model ElectionVote {
+  id         String   @id @default(cuid())
+  userId     String
+  electionId String
+  candidateId Int
+  txHash     String?
+  createdAt  DateTime @default(now())
+
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  election  ElectionSetting @relation(fields: [electionId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, electionId])
+  @@index([electionId])
 }

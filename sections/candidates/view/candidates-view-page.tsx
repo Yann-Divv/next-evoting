@@ -1,35 +1,57 @@
-'use client'
-import { useEffect, useState } from 'react'
-import PageContainer from '@/components/layout/page-container'
-import Image from 'next/image'
-import { Button } from "@/components/ui/button"
+'use client';
+import { useEffect, useState } from 'react';
+import PageContainer from '@/components/layout/page-container';
+import Image from 'next/image';
+import { Button } from '@/components/ui/button';
 import {
-  Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle
-} from "@/components/ui/card"
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle
+} from '@/components/ui/card';
 import {
-  Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger
-} from "@/components/ui/dialog"
-import { Skeleton } from '@/components/ui/skeleton'
-import { Info } from 'lucide-react'
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger
+} from '@/components/ui/dialog';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Info } from 'lucide-react';
 
 type Candidate = {
-  id: number
-  name: string
-  party: string
-  image: string
-  bio: string
-}
+  id: number;
+  name: string;
+  party: string;
+  image: string;
+  bio: string;
+};
 
 export default function CandidatesViewPage() {
-  const [candidates, setCandidates] = useState<Candidate[]>([])
-  const [selectedCandidate, setSelectedCandidate] = useState<Candidate | null>(null)
-  const [isDialogOpen, setIsDialogOpen] = useState(false)
-  const [isLoading, setIsLoading] = useState(true)
-
+  const [candidates, setCandidates] = useState<Candidate[]>([]);
+  const [selectedCandidate, setSelectedCandidate] = useState<Candidate | null>(
+    null
+  );
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const fetchCandidates = async () => {
       try {
+        const settingsRes = await fetch('/api/election/settings');
+        let candidateIds: number[] = [];
+        if (settingsRes.ok) {
+          const settings = await settingsRes.json();
+          if (Array.isArray(settings?.candidateIds)) {
+            candidateIds = settings.candidateIds
+              .map((v: any) => Number(v))
+              .filter((n: number) => Number.isFinite(n));
+          }
+        }
+
         const res = await fetch('/api/candidates');
         if (!res.ok) {
           console.error('Failed to fetch candidates:', res.statusText);
@@ -37,7 +59,11 @@ export default function CandidatesViewPage() {
         }
 
         const data = await res.json();
-        setCandidates(data);
+        const filtered =
+          candidateIds.length > 0
+            ? (data ?? []).filter((c: Candidate) => candidateIds.includes(c.id))
+            : data ?? [];
+        setCandidates(filtered);
       } catch (error) {
         console.error('Error fetching candidates:', error);
       } finally {
@@ -49,13 +75,16 @@ export default function CandidatesViewPage() {
 
   return (
     <PageContainer scrollable={true}>
-      <main className="flex-1 p-8 overflow-auto">
-        <div className="max-w-6xl mx-auto">
+      <main className="flex-1 overflow-auto p-8">
+        <div className="mx-auto max-w-6xl">
           <Card className="mb-8">
             <CardHeader>
-              <CardTitle className="text-3xl font-bold text-center">Candidates</CardTitle>
+              <CardTitle className="text-center text-3xl font-bold">
+                Candidates
+              </CardTitle>
               <CardDescription className="text-center">
-                Learn about the candidates running in the 2025 General Election of Himatif
+                Learn about the candidates running in the 2025 General Election
+                of Himatif
               </CardDescription>
             </CardHeader>
           </Card>
@@ -63,14 +92,14 @@ export default function CandidatesViewPage() {
             {isLoading ? (
               Array.from({ length: 3 }).map((_, index) => (
                 <Card key={index} className="overflow-hidden">
-                  <Skeleton className="w-full h-48" />
+                  <Skeleton className="h-48 w-full" />
                   <CardHeader>
-                    <Skeleton className="h-6 w-2/3 mb-2" />
+                    <Skeleton className="mb-2 h-6 w-2/3" />
                     <Skeleton className="h-4 w-1/3" />
                   </CardHeader>
                   <CardContent>
-                    <Skeleton className="h-4 w-full mb-2" />
-                    <Skeleton className="h-4 w-5/6 mb-2" />
+                    <Skeleton className="mb-2 h-4 w-full" />
+                    <Skeleton className="mb-2 h-4 w-5/6" />
                     <Skeleton className="h-4 w-4/6" />
                   </CardContent>
                   <CardFooter>
@@ -82,7 +111,7 @@ export default function CandidatesViewPage() {
               <div className="col-span-full">
                 <Card className="bg-gray-100 dark:bg-gray-900">
                   <CardHeader>
-                    <CardTitle className="flex items-center text-gray-800 dark:text-gray-200 font-bold">
+                    <CardTitle className="flex items-center font-bold text-gray-800 dark:text-gray-200">
                       <Info className="mr-2" />
                       Candidates Empty!
                     </CardTitle>
@@ -100,7 +129,7 @@ export default function CandidatesViewPage() {
                     alt={candidate.name}
                     width={300}
                     height={400}
-                    className="w-full h-48 object-cover"
+                    className="h-48 w-full object-cover"
                   />
                   <CardHeader>
                     <CardTitle>{candidate.name}</CardTitle>
@@ -141,7 +170,7 @@ export default function CandidatesViewPage() {
                 alt={selectedCandidate.name}
                 width={300}
                 height={400}
-                className="w-full h-48 object-cover rounded-md"
+                className="h-48 w-full rounded-md object-cover"
               />
               <p>{selectedCandidate.bio}</p>
             </div>
@@ -149,5 +178,5 @@ export default function CandidatesViewPage() {
         )}
       </Dialog>
     </PageContainer>
-  )
+  );
 }

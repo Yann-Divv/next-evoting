@@ -1,6 +1,6 @@
 # 🗳️ Next.js E-Voting Application
 
-A modern, secure, and user-friendly electronic voting application built with Next.js, featuring blockchain integration, role-based authentication, and real-time results.
+Tested and Secured decentralized voting application for secure and transparent election processes. Universitas Putra Bangsa (UPB)
 
 ## 📋 Table of Contents
 
@@ -21,6 +21,7 @@ A modern, secure, and user-friendly electronic voting application built with Nex
 ## ✨ Features
 
 ### 🔐 Authentication & Authorization
+
 - **NextAuth.js** integration with credentials provider
 - **Role-based access control** (Admin/User)
 - **JWT token management** with secure sessions
@@ -28,6 +29,7 @@ A modern, secure, and user-friendly electronic voting application built with Nex
 - **Password hashing** with bcrypt
 
 ### 🗳️ Voting System
+
 - **Secure voting mechanism** with one-vote-per-user
 - **Candidate management** (CRUD operations)
 - **Real-time vote counting** and results
@@ -35,6 +37,7 @@ A modern, secure, and user-friendly electronic voting application built with Nex
 - **Wallet connection** support
 
 ### 👨‍💼 Admin Dashboard
+
 - **User management** (view, verify, manage users)
 - **Candidate administration** (add, edit, delete candidates)
 - **Election management** (start/stop elections)
@@ -42,6 +45,7 @@ A modern, secure, and user-friendly electronic voting application built with Nex
 - **Dashboard with statistics**
 
 ### 👤 User Features
+
 - **User registration** and profile management
 - **Vote casting** with confirmation
 - **Candidate information** viewing
@@ -49,6 +53,7 @@ A modern, secure, and user-friendly electronic voting application built with Nex
 - **Results viewing** after election
 
 ### 🎨 UI/UX
+
 - **Modern design** with Tailwind CSS
 - **Responsive layout** for all devices
 - **Dark/Light theme** support
@@ -58,7 +63,8 @@ A modern, secure, and user-friendly electronic voting application built with Nex
 ## 🛠️ Tech Stack
 
 ### Frontend
-- **[Next.js 14](https://nextjs.org/)** - React framework with App Router
+
+- **[Next.js](https://nextjs.org/)** - React framework with App Router
 - **[TypeScript](https://www.typescriptlang.org/)** - Type-safe JavaScript
 - **[Tailwind CSS](https://tailwindcss.com/)** - Utility-first CSS framework
 - **[Radix UI](https://www.radix-ui.com/)** - Accessible component library
@@ -67,17 +73,23 @@ A modern, secure, and user-friendly electronic voting application built with Nex
 - **[Zod](https://zod.dev/)** - Schema validation
 
 ### Backend & Database
+
 - **[NextAuth.js](https://next-auth.js.org/)** - Authentication solution
+- **[bcrypt](https://www.npmjs.com/package/bcrypt)** - Password hashing
 - **[Prisma](https://www.prisma.io/)** - Database ORM
 - **[PostgreSQL](https://www.postgresql.org/)** - Relational database
-- **[bcrypt](https://www.npmjs.com/package/bcrypt)** - Password hashing
+- **[Supabase](https://supabase.io/)** - Real-time File Storage
 
 ### Blockchain
+
 - **[Ethers.js](https://ethers.org/)** - Ethereum library
 - **[Web3Modal](https://web3modal.com/)** - Wallet connection
-- **Smart Contracts** - Solidity-based voting contracts
+- **[Solidity](https://soliditylang.org/)** - Solidity-based voting contracts
+- **[Hardhat](https://hardhat.org/)** - Ethereum development framework
+- **[MetaMask](https://metamask.io/)** - Ethereum wallet
 
 ### Development Tools
+
 - **[ESLint](https://eslint.org/)** - Code linting
 - **[Prettier](https://prettier.io/)** - Code formatting
 - **[Husky](https://typicode.github.io/husky/)** - Git hooks
@@ -95,12 +107,14 @@ Before running this application, make sure you have:
 ## 🚀 Installation
 
 1. **Clone the repository**
+
    ```bash
-   git clone https://github.com/hussainabdillah/next-evoting-app.git
+   git clone "This Repository URL"
    cd next-evoting-app
    ```
 
 2. **Install dependencies**
+
    ```bash
    npm install
    # or
@@ -108,24 +122,27 @@ Before running this application, make sure you have:
    ```
 
 3. **Set up environment variables**
+
    ```bash
    cp env.example.txt .env.local
    ```
 
 4. **Configure database**
+
    ```bash
    npx prisma generate
-   npx prisma db push
-   npx prisma db seed
+   npx prisma db push / migrate dev
+   npx prisma db seed / npm run seed
    ```
 
 5. **Run the development server**
+
    ```bash
    npm run dev
    ```
 
 6. **Open the application**
-   
+
    Visit [http://localhost:3000](http://localhost:3000) in your browser.
 
 ## ⚙️ Configuration
@@ -247,8 +264,6 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=
 
 - `GET /api/dashboard/voters` - Get total count of registered voters
 
-
-
 ## 🔐 Authentication
 
 The application uses **NextAuth.js** with the following features:
@@ -264,40 +279,8 @@ The application uses **NextAuth.js** with the following features:
 - **User**: Can vote, view candidates, see results
 - **Admin**: Full access to management features
 
-
-## 🤝 Contributing
-
-1. **Fork** the repository
-2. **Create** a feature branch
-3. **Commit** your changes
-4. **Push** to the branch
-5. **Create** a Pull Request
-
-### Commit Convention
-
-- `feat:` - New features
-- `fix:` - Bug fixes
-- `docs:` - Documentation updates
-- `style:` - Code style changes
-- `refactor:` - Code refactoring
-- `test:` - Adding tests
-
 ## 📄 License
 
 This project is licensed under the **MIT License** - see the LICENSE file for details.
 
-## 👨‍💻 Author
-
-**Ichisnn** - [GitHub Profile](https://github.com/hussainabdillah)
-
-## 🆘 Support
-
-If you encounter any issues or have questions:
-
-1. Check the [Issues](https://github.com/hussainabdillah/next-evoting-app/issues) page
-2. Create a new issue with detailed information
-3. Contact the maintainer
-
----
-
-**⭐ Star this repository if you find it helpful!**
+##

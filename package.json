@@ -13,7 +13,11 @@
     "lint": "next lint",
     "format": "prettier . --write",
     "prepare": "husky",
-    "seed": "tsx prisma/seed.ts"
+    "seed": "tsx prisma/seed.ts",
+    "hh:compile": "hardhat compile",
+    "hh:node": "hardhat node",
+    "hh:deploy:localhost": "hardhat run scripts/deploy.js --network localhost",
+    "hh:deploy:sepolia": "hardhat run scripts/deploy.js --network sepolia"
   },
   "lint-staged": {
     "**/*": [
@@ -112,8 +116,10 @@
     "@types/uuid": "^9.0.7",
     "@typescript-eslint/eslint-plugin": "^6.11.0",
     "canvas-confetti": "^1.9.3",
+    "hardhat": "^2.24.3",
     "husky": "^9.0.11",
     "lint-staged": "^15.2.7",
+    "@nomicfoundation/hardhat-ethers": "^3.0.8",
     "prettier": "3.0.3",
     "prettier-plugin-tailwindcss": "^0.5.14",
     "ts-node": "^10.9.2",
