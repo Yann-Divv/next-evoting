@@ -5,11 +5,11 @@ import { useSidebar } from '@/hooks/useSidebar';
 import { cn } from '@/lib/utils';
 import { ChevronLeft, Vote } from 'lucide-react';
 import Link from 'next/link';
-import { NavItem } from '@/types'
+import { NavItem } from '@/types';
 
 type SidebarProps = {
-  className?: string,
-  items: NavItem[]
+  className?: string;
+  items: NavItem[];
 };
 
 export default function Sidebar({ className, items }: SidebarProps) {
@@ -28,13 +28,13 @@ export default function Sidebar({ className, items }: SidebarProps) {
       )}
     >
       <div className="hidden p-5 pt-10 lg:block">
-        <Link
-          href={'#'} className="flex items-start"
-        >
+        <Link href={'#'} className="flex items-start">
           {!isMinimized && (
             <>
               <Vote className="mr-2 h-6 w-6 text-foreground" />
-              <span className="text-xl font-bold text-foreground">Evoting</span>
+              <span className="text-xl font-bold text-foreground">
+                CHAIN VOTE
+              </span>
             </>
           )}
         </Link>
