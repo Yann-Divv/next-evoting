@@ -94,10 +94,10 @@ export default function ElectionCountdown({
   }, [schedule]);
 
   return (
-    <Card>
+    <Card className="group border-border/20 bg-background/40 shadow-sm backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-primary/20">
       <CardHeader>
         <CardTitle className="flex items-center">
-          <CalendarFold className="mr-2" />
+          <CalendarFold className="mr-2 text-primary transition-all group-hover:drop-shadow-[0_0_8px_hsla(var(--primary),0.8)]" />
           {title}
         </CardTitle>
       </CardHeader>
@@ -130,7 +130,7 @@ export default function ElectionCountdown({
                 Will begin at {schedule?.from.toLocaleString('en-GB')}
               </p>
             </div>
-            <div className="grid grid-cols-4 gap-2 rounded-lg bg-gray-900 p-4 text-white shadow-lg">
+            <div className="grid grid-cols-4 gap-2 rounded-xl border border-primary/20 bg-background/50 p-4 shadow-[inset_0_0_20px_hsla(var(--primary),0.1)] backdrop-blur-md">
               {['Days', 'Hours', 'Minutes', 'Seconds'].map((label, idx) => {
                 const value = [
                   timeLeft.days,
@@ -139,11 +139,16 @@ export default function ElectionCountdown({
                   timeLeft.seconds
                 ][idx];
                 return (
-                  <div key={label} className="flex flex-col items-center">
-                    <span className="text-3xl font-bold">
+                  <div
+                    key={label}
+                    className="flex flex-col items-center justify-center rounded-lg border border-white/5 bg-background/40 py-2 shadow-sm"
+                  >
+                    <span className="text-3xl font-bold text-primary drop-shadow-[0_0_8px_hsla(var(--primary),0.8)]">
                       {String(value).padStart(2, '0')}
                     </span>
-                    <span className="text-xs text-gray-400">{label}</span>
+                    <span className="mt-1 text-[10px] uppercase tracking-wider text-muted-foreground">
+                      {label}
+                    </span>
                   </div>
                 );
               })}
@@ -191,7 +196,7 @@ export default function ElectionCountdown({
         {/* state when date now is during schedule */}
         {status === 'during' && (
           <>
-            <div className="grid grid-cols-4 gap-2 rounded-lg bg-gray-900 p-4 text-white shadow-lg">
+            <div className="grid grid-cols-4 gap-2 rounded-xl border border-primary/20 bg-background/50 p-4 shadow-[inset_0_0_20px_hsla(var(--primary),0.1)] backdrop-blur-md">
               {['Days', 'Hours', 'Minutes', 'Seconds'].map((label, idx) => {
                 const value = [
                   timeLeft.days,
@@ -200,11 +205,16 @@ export default function ElectionCountdown({
                   timeLeft.seconds
                 ][idx];
                 return (
-                  <div key={label} className="flex flex-col items-center">
-                    <span className="text-3xl font-bold">
+                  <div
+                    key={label}
+                    className="flex flex-col items-center justify-center rounded-lg border border-white/5 bg-background/40 py-2 shadow-sm"
+                  >
+                    <span className="text-3xl font-bold text-primary drop-shadow-[0_0_8px_hsla(var(--primary),0.8)]">
                       {String(value).padStart(2, '0')}
                     </span>
-                    <span className="text-xs text-gray-400">{label}</span>
+                    <span className="mt-1 text-[10px] uppercase tracking-wider text-muted-foreground">
+                      {label}
+                    </span>
                   </div>
                 );
               })}

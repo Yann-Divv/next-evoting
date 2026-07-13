@@ -77,9 +77,10 @@ export default function CandidatesViewPage() {
     <PageContainer scrollable={true}>
       <main className="flex-1 overflow-auto p-8">
         <div className="mx-auto max-w-6xl">
-          <Card className="mb-8">
-            <CardHeader>
-              <CardTitle className="text-center text-3xl font-bold">
+          <Card className="group relative mb-8 overflow-hidden border-border/20 bg-background/40 shadow-lg backdrop-blur-xl">
+            <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-blue-500/5 opacity-50" />
+            <CardHeader className="relative z-10">
+              <CardTitle className="bg-gradient-to-r from-primary to-blue-400 bg-clip-text pb-2 text-center text-4xl font-extrabold text-transparent drop-shadow-sm">
                 Candidates
               </CardTitle>
               <CardDescription className="text-center">
@@ -91,8 +92,11 @@ export default function CandidatesViewPage() {
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {isLoading ? (
               Array.from({ length: 3 }).map((_, index) => (
-                <Card key={index} className="overflow-hidden">
-                  <Skeleton className="h-48 w-full" />
+                <Card
+                  key={index}
+                  className="overflow-hidden border-border/20 bg-background/40 backdrop-blur-xl"
+                >
+                  <Skeleton className="h-48 w-full opacity-50" />
                   <CardHeader>
                     <Skeleton className="mb-2 h-6 w-2/3" />
                     <Skeleton className="h-4 w-1/3" />
@@ -109,10 +113,10 @@ export default function CandidatesViewPage() {
               ))
             ) : candidates.length === 0 ? (
               <div className="col-span-full">
-                <Card className="bg-gray-100 dark:bg-gray-900">
+                <Card className="border-border/20 bg-background/40 py-10 text-center shadow-sm backdrop-blur-xl">
                   <CardHeader>
-                    <CardTitle className="flex items-center font-bold text-gray-800 dark:text-gray-200">
-                      <Info className="mr-2" />
+                    <CardTitle className="flex items-center justify-center text-xl font-bold text-foreground">
+                      <Info className="mr-2 text-primary drop-shadow-[0_0_8px_hsla(var(--primary),0.8)]" />
                       Candidates Empty!
                     </CardTitle>
                     <CardDescription className="dark:text-gray-100">
@@ -123,14 +127,20 @@ export default function CandidatesViewPage() {
               </div>
             ) : (
               candidates.map((candidate) => (
-                <Card key={candidate.id} className="overflow-hidden">
-                  <Image
-                    src={candidate.image}
-                    alt={candidate.name}
-                    width={300}
-                    height={400}
-                    className="h-48 w-full object-cover"
-                  />
+                <Card
+                  key={candidate.id}
+                  className="group flex flex-col justify-between overflow-hidden border-border/20 bg-background/40 shadow-sm backdrop-blur-xl transition-all duration-500 hover:-translate-y-2 hover:shadow-primary/30"
+                >
+                  <div className="relative overflow-hidden">
+                    <Image
+                      src={candidate.image}
+                      alt={candidate.name}
+                      width={300}
+                      height={400}
+                      className="h-56 w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+                  </div>
                   <CardHeader>
                     <CardTitle>{candidate.name}</CardTitle>
                     <CardDescription>{candidate.party}</CardDescription>
@@ -140,7 +150,7 @@ export default function CandidatesViewPage() {
                   </CardContent>
                   <CardFooter>
                     <Button
-                      className="w-full"
+                      className="w-full transition-all duration-300 hover:shadow-[0_0_15px_hsla(var(--primary),0.5)]"
                       onClick={() => {
                         setSelectedCandidate(candidate);
                         setIsDialogOpen(true);
@@ -159,7 +169,7 @@ export default function CandidatesViewPage() {
       {/* Dialog tampil hanya saat kandidat dipilih */}
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         {selectedCandidate && (
-          <DialogContent className="sm:max-w-[425px]">
+          <DialogContent className="border-white/10 bg-background/60 shadow-[0_0_40px_hsla(var(--primary),0.1)] backdrop-blur-2xl sm:max-w-[425px]">
             <DialogHeader>
               <DialogTitle>{selectedCandidate.name}</DialogTitle>
               <DialogDescription>{selectedCandidate.party}</DialogDescription>

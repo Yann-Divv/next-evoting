@@ -10,16 +10,18 @@ type HeaderProps = {
 
 export default function Header({ items }: HeaderProps) {
   return (
-    <header className="sticky inset-x-0 top-0 w-full">
-      <nav className="flex items-center justify-between px-4 py-2 md:justify-end">
-        <div className={cn('block lg:!hidden')}>
-          <MobileSidebar items={items} />
-        </div>
-        <div className="flex items-center gap-2">
-          <UserNav />
-          <ThemeToggle />
-        </div>
-      </nav>
-    </header>
+    <div className="w-full p-4">
+      <header className="sticky top-0 z-40 w-full rounded-2xl border border-border/40 bg-background/50 shadow-[0_4px_30px_rgba(0,0,0,0.05)] backdrop-blur-xl transition-all dark:shadow-[0_4px_30px_rgba(0,0,0,0.2)]">
+        <nav className="flex items-center justify-between px-6 py-3 md:justify-end">
+          <div className={cn('block md:!hidden')}>
+            <MobileSidebar items={items} />
+          </div>
+          <div className="flex items-center gap-4">
+            <UserNav />
+            <ThemeToggle />
+          </div>
+        </nav>
+      </header>
+    </div>
   );
 }
