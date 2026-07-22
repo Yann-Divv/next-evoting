@@ -23,7 +23,7 @@ export default function Sidebar({ className, items }: SidebarProps) {
     <aside
       className={cn(
         `relative hidden h-screen flex-none border-r border-border/20 bg-background/40 shadow-[4px_0_24px_rgba(0,0,0,0.02)] backdrop-blur-xl transition-[width] duration-500 md:block dark:shadow-[4px_0_24px_rgba(255,255,255,0.02)]`,
-        !isMinimized ? 'w-72' : 'w-[72px]',
+        !isMinimized ? 'w-64' : 'w-[72px]',
         className
       )}
     >

@@ -34,7 +34,10 @@ import {
   Share2,
   View,
   Info,
-  Vote
+  Vote,
+  Lock,
+  KeyRound,
+  History
 } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -345,33 +348,36 @@ export default function VoteViewPage() {
   if (loadingVoteDate || !fromDate || !toDate) {
     return (
       <PageContainer scrollable={true}>
-        <main className="flex-1 overflow-auto p-8">
+        <main className="flex-1 overflow-auto p-6 md:p-8">
           <div className="mx-auto max-w-6xl space-y-8">
             {/* Header Card Skeleton */}
-            <Card>
+            <Card className="border-border/20 bg-background/40 shadow-sm backdrop-blur-xl">
               <CardHeader>
-                <Skeleton className="mx-auto mb-2 h-8 w-1/2" />
-                <Skeleton className="mx-auto h-4 w-3/4" />
+                <Skeleton className="mx-auto mb-2 h-8 w-1/2 bg-slate-700" />
+                <Skeleton className="mx-auto h-4 w-3/4 bg-slate-700" />
               </CardHeader>
             </Card>
 
             {/* Candidates Section Skeleton */}
-            <Card>
+            <Card className="border-border/20 bg-background/40 shadow-sm backdrop-blur-xl">
               <CardHeader>
-                <Skeleton className="mb-2 h-6 w-1/4" />
-                <Skeleton className="h-4 w-1/2" />
+                <Skeleton className="mb-2 h-6 w-1/4 opacity-50" />
+                <Skeleton className="h-4 w-1/2 opacity-50" />
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                   {Array.from({ length: 6 }).map((_, i) => (
-                    <Card key={i} className="overflow-hidden">
-                      <Skeleton className="h-48 w-full" />
+                    <Card
+                      key={i}
+                      className="overflow-hidden border-border/20 bg-background/40 backdrop-blur-xl"
+                    >
+                      <Skeleton className="h-40 w-full opacity-50" />
                       <CardHeader>
-                        <Skeleton className="mb-2 h-4 w-1/2" />
-                        <Skeleton className="h-3 w-1/3" />
+                        <Skeleton className="mb-2 h-4 w-1/2 bg-slate-700" />
+                        <Skeleton className="h-3 w-1/3 bg-slate-700" />
                       </CardHeader>
                       <CardFooter>
-                        <Skeleton className="h-10 w-full rounded-md" />
+                        <Skeleton className="h-9 w-full rounded-md bg-slate-700" />
                       </CardFooter>
                     </Card>
                   ))}
@@ -388,27 +394,27 @@ export default function VoteViewPage() {
   if (now < fromDate) {
     return (
       <PageContainer scrollable={true}>
-        <main className="flex-1 overflow-auto p-8">
+        <main className="flex-1 overflow-auto p-6 md:p-8">
           <div className="mx-auto max-w-6xl">
             {/* header */}
-            <Card className="mb-8">
+            <Card className="mb-8 border-border/20 bg-background/40 shadow-sm backdrop-blur-xl">
               <CardHeader>
-                <CardTitle className="text-center text-2xl font-bold">
+                <CardTitle className="text-center text-xl font-bold text-foreground">
                   {electionTitle}
                 </CardTitle>
-                <CardDescription className="text-center">
+                <CardDescription className="text-center text-muted-foreground">
                   Cast your vote for the next leader
                 </CardDescription>
               </CardHeader>
             </Card>
             {/* content */}
-            <Card className="bg-yellow-100 dark:bg-yellow-900">
+            <Card className="border border-yellow-500/20 bg-background/40 shadow-[0_0_20px_rgba(234,179,8,0.1)] backdrop-blur-xl">
               <CardHeader>
-                <CardTitle className="flex items-center font-bold text-yellow-800 dark:text-yellow-200">
+                <CardTitle className="flex items-center font-bold text-yellow-300">
                   <Info className="mr-2" />
                   Voting has not started yet!
                 </CardTitle>
-                <CardDescription className="dark:text-yellow-100">
+                <CardDescription className="text-yellow-100">
                   Voting will go live on{' '}
                   <span className="font-semibold">
                     {fromDate.toLocaleDateString('en-GB', {
@@ -434,27 +440,27 @@ export default function VoteViewPage() {
   if (now > toDate) {
     return (
       <PageContainer scrollable={true}>
-        <main className="flex-1 overflow-auto p-8">
+        <main className="flex-1 overflow-auto p-6 md:p-8">
           <div className="mx-auto max-w-6xl">
             {/* header */}
-            <Card className="mb-8">
+            <Card className="mb-8 border-border/20 bg-background/40 shadow-sm backdrop-blur-xl">
               <CardHeader>
-                <CardTitle className="text-center text-2xl font-bold">
+                <CardTitle className="text-center text-xl font-bold text-foreground">
                   {electionTitle}
                 </CardTitle>
-                <CardDescription className="text-center">
-                  Cast your vote for the next leader
+                <CardDescription className="text-center text-muted-foreground">
+                  Pemilihan Presiden BEM Universitas Putra Bangsa
                 </CardDescription>
               </CardHeader>
             </Card>
             {/* content */}
-            <Card className="bg-green-100 dark:bg-green-900">
+            <Card className="border border-green-500/20 bg-background/40 shadow-[0_0_20px_rgba(34,197,94,0.1)] backdrop-blur-xl">
               <CardHeader>
-                <CardTitle className="flex items-center font-bold text-green-800 dark:text-green-200">
+                <CardTitle className="flex items-center font-bold text-green-400 drop-shadow-[0_0_8px_rgba(34,197,94,0.8)]">
                   <Info className="mr-2" />
                   Voting already finished!
                 </CardTitle>
-                <CardDescription className="dark:text-green-100">
+                <CardDescription className="text-green-100">
                   Voting completed on{' '}
                   <span className="font-semibold">
                     {toDate.toLocaleDateString('en-GB', {
@@ -528,27 +534,27 @@ export default function VoteViewPage() {
   if (alreadyVote) {
     return (
       <PageContainer scrollable={true}>
-        <main className="flex-1 overflow-auto p-8">
+        <main className="flex-1 overflow-auto p-6 md:p-8">
           <div className="mx-auto max-w-6xl">
             {/* header */}
-            <Card className="mb-8">
+            <Card className="mb-8 border-border/20 bg-background/40 shadow-sm backdrop-blur-xl">
               <CardHeader>
-                <CardTitle className="text-center text-2xl font-bold">
+                <CardTitle className="text-center text-xl font-bold text-foreground">
                   {electionTitle}
                 </CardTitle>
-                <CardDescription className="text-center">
+                <CardDescription className="text-center text-muted-foreground">
                   Cast your vote for the next leader
                 </CardDescription>
               </CardHeader>
             </Card>
             {/* content */}
-            <Card className="bg-green-100 dark:bg-green-900">
+            <Card className="border border-green-500/20 bg-background/40 shadow-[0_0_20px_rgba(34,197,94,0.1)] backdrop-blur-xl">
               <CardHeader>
-                <CardTitle className="flex items-center font-bold text-green-800 dark:text-green-200">
+                <CardTitle className="flex items-center font-bold text-green-400 drop-shadow-[0_0_8px_rgba(34,197,94,0.8)]">
                   <Vote className="mr-2" />
                   You have already voted!
                 </CardTitle>
-                <CardDescription className="dark:text-green-100">
+                <CardDescription className="text-green-100">
                   Thank you for participating in the election.
                 </CardDescription>
               </CardHeader>
@@ -644,66 +650,122 @@ export default function VoteViewPage() {
 
   return (
     <PageContainer scrollable={true}>
-      <main className="flex-1 overflow-auto p-8">
-        <div className="mx-auto max-w-6xl">
-          {!hasVoted && (
-            <Card className="mb-8">
-              <CardHeader>
-                <CardTitle className="text-center text-2xl font-bold">
-                  {electionTitle}
-                </CardTitle>
-                <CardDescription className="text-center">
-                  The election is currently open! Cast your vote for the next
-                  leader
-                </CardDescription>
-              </CardHeader>
-            </Card>
-          )}
+      <main className="flex-1 overflow-auto p-6 md:p-8">
+        <div className="mx-auto max-w-7xl">
+          {/* Header Utama */}
+          <div className="mb-6">
+            <div className="flex flex-col justify-between gap-4 border-b border-border/20 pb-4 md:flex-row md:items-center">
+              <div>
+                <h1 className="mb-1 bg-gradient-to-r from-primary to-blue-400 bg-clip-text pb-1 text-3xl font-extrabold tracking-tight text-transparent drop-shadow-sm md:text-4xl">
+                  CAST YOUR VOTE
+                </h1>
+                <p className="font-mono text-sm uppercase tracking-widest text-muted-foreground md:text-base">
+                  Pilih satu Kandidat · Suara Tercatat di Blockchain
+                </p>
+              </div>
+              <div className="flex items-center gap-4">
+                <div className="rounded-md border border-primary/30 bg-primary/20 px-4 py-2 text-sm font-bold uppercase tracking-wider text-primary shadow-[0_0_10px_hsla(var(--primary),0.2)] backdrop-blur-md">
+                  Voting Open
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Card Informasi Election */}
+          <Card className="mb-8 border-border/20 bg-background/40 shadow-lg backdrop-blur-xl transition-all duration-300 hover:shadow-primary/10">
+            <CardContent className="p-6">
+              <div className="flex flex-col items-center gap-6 md:flex-row">
+                <div className="flex-shrink-0">
+                  <div className="rounded-full border border-primary/20 bg-background/50 p-4 shadow-[0_0_15px_hsla(var(--primary),0.1)]">
+                    <Info className="h-8 w-8 text-primary drop-shadow-[0_0_8px_hsla(var(--primary),0.8)]" />
+                  </div>
+                </div>
+                <div className="flex-1">
+                  <h2 className="mb-2 text-xl font-black tracking-tight text-foreground md:text-2xl">
+                    {electionTitle.toUpperCase()}
+                  </h2>
+                  <p className="mb-4 text-base text-muted-foreground">
+                    Suara kamu akan dienkripsi dan disimpan di blockchain
+                    Ethereum. Tidak bisa diubah setelah dikonfirmasi.
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    <div className="flex items-center gap-2 rounded-md border border-white/5 bg-background/50 px-3 py-1.5 font-mono text-xs text-muted-foreground shadow-sm">
+                      <Lock className="h-3 w-3 text-primary" />
+                      <span>END-TO-END ENCRYPTED</span>
+                    </div>
+                    <div className="flex items-center gap-2 rounded-md border border-white/5 bg-background/50 px-3 py-1.5 font-mono text-xs text-muted-foreground shadow-sm">
+                      <KeyRound className="h-3 w-3 text-primary" />
+                      <span>ON-CHAIN RECORD</span>
+                    </div>
+                    <div className="flex items-center gap-2 rounded-md border border-white/5 bg-background/50 px-3 py-1.5 font-mono text-xs text-muted-foreground shadow-sm">
+                      <History className="h-3 w-3 text-primary" />
+                      <span>1 VOTE PER USER</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
 
           {!hasVoted ? (
-            <Card>
+            <Card className="mb-8 border-border/20 bg-background/40 shadow-sm backdrop-blur-xl">
               <CardHeader>
-                <CardTitle>Candidates</CardTitle>
-                <CardDescription>
-                  Select a candidate to cast your vote
+                <CardTitle className="text-xl font-bold text-foreground">
+                  Kandidat
+                </CardTitle>
+                <CardDescription className="text-muted-foreground">
+                  Pilih kandidat untuk memberikan suara Anda
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                   {isCandidatesLoading ? (
                     Array.from({ length: 6 }).map((_, i) => (
-                      <Card key={i} className="overflow-hidden">
-                        <Skeleton className="h-48 w-full" />
+                      <Card
+                        key={i}
+                        className="overflow-hidden border-border/20 bg-background/40 backdrop-blur-xl"
+                      >
+                        <Skeleton className="h-40 w-full opacity-50" />
                         <CardHeader>
-                          <Skeleton className="mb-2 h-4 w-1/2" />
-                          <Skeleton className="h-3 w-1/3" />
+                          <Skeleton className="mb-2 h-4 w-1/2 opacity-50" />
+                          <Skeleton className="h-3 w-1/3 opacity-50" />
                         </CardHeader>
                         <CardFooter>
-                          <Skeleton className="h-10 w-full rounded-md" />
+                          <Skeleton className="h-9 w-full rounded-md opacity-50" />
                         </CardFooter>
                       </Card>
                     ))
                   ) : candidates.length === 0 ? (
-                    <div className="col-span-full text-center text-gray-500 dark:text-gray-400">
-                      There are no candidates registered yet..
+                    <div className="col-span-full py-10 text-center text-muted-foreground">
+                      Tidak ada kandidat terdaftar saat ini.
                     </div>
                   ) : (
                     candidates.map((candidate) => (
-                      <Card key={candidate.id} className="overflow-hidden">
-                        <Image
-                          src={candidate.image}
-                          alt={candidate.name}
-                          width={300}
-                          height={400}
-                          className="h-48 w-full object-cover"
-                        />
+                      <Card
+                        key={candidate.id}
+                        className="group flex flex-col justify-between overflow-hidden border-border/20 bg-background/40 shadow-sm backdrop-blur-xl transition-all duration-500 hover:-translate-y-2 hover:shadow-primary/30"
+                      >
+                        <div className="relative overflow-hidden">
+                          <Image
+                            src={candidate.image}
+                            alt={candidate.name}
+                            width={300}
+                            height={300}
+                            className="h-48 w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+                        </div>
                         <CardHeader>
-                          <CardTitle>{candidate.name}</CardTitle>
-                          <CardDescription>{candidate.party}</CardDescription>
+                          <CardTitle className="text-lg text-foreground">
+                            {candidate.name}
+                          </CardTitle>
+                          <CardDescription className="text-muted-foreground">
+                            {candidate.party}
+                          </CardDescription>
                         </CardHeader>
                         <CardFooter>
                           <Button
-                            className="w-full"
+                            className="w-full transition-all duration-300 hover:shadow-[0_0_15px_hsla(var(--primary),0.5)]"
                             onClick={() => handleVote(candidate)}
                           >
                             Vote <ChevronRight className="ml-2 h-4 w-4" />
@@ -718,38 +780,39 @@ export default function VoteViewPage() {
           ) : (
             // receipt succes voting
             <div className="mx-auto max-w-md">
-              <Card className="border-green-200 shadow-lg dark:border-green-800">
-                <CardHeader className="rounded-t-lg border-b border-green-100 bg-green-50 text-center dark:border-green-800 dark:bg-green-900">
-                  <div className="mx-auto mb-4 inline-flex rounded-full bg-green-100 p-3 dark:bg-green-800">
-                    <CheckCircle className="h-12 w-12 text-green-600" />
+              <Card className="relative overflow-hidden border border-green-500/30 bg-background/60 shadow-[0_0_30px_rgba(34,197,94,0.15)] backdrop-blur-xl">
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-green-500/10 to-transparent" />
+                <CardHeader className="relative z-10 rounded-t-lg border-b border-green-500/20 text-center">
+                  <div className="mx-auto mb-4 inline-flex rounded-full border border-green-500/30 bg-background/50 p-3 shadow-[0_0_15px_rgba(34,197,94,0.3)]">
+                    <CheckCircle className="h-10 w-10 text-green-500 drop-shadow-[0_0_8px_rgba(34,197,94,0.8)]" />
                   </div>
-                  <CardTitle className="text-2xl font-bold text-green-700 dark:text-green-300">
+                  <CardTitle className="text-xl font-bold text-green-500 drop-shadow-sm">
                     Vote Successfully Cast!
                   </CardTitle>
-                  <CardDescription className="text-green-600 dark:text-green-400">
-                    Your vote has been securely recorded
+                  <CardDescription className="text-green-500/80">
+                    Suara Anda telah tersimpan dengan aman
                   </CardDescription>
                 </CardHeader>
 
-                <CardContent className="space-y-6 pt-6">
-                  <Alert className="border-green-200 bg-green-50 dark:border-green-800 dark:bg-green-900">
-                    <CheckCircle className="h-4 w-4 text-green-600" />
-                    <AlertTitle className="dark:text-green-300">
-                      Thank you for participating
+                <CardContent className="relative z-10 space-y-5 pt-5">
+                  <Alert className="border border-green-500/30 bg-green-500/5 backdrop-blur-sm">
+                    <CheckCircle className="h-4 w-4 text-green-500" />
+                    <AlertTitle className="font-bold text-green-500">
+                      Terima Kasih Telah Berpartisipasi
                     </AlertTitle>
-                    <AlertDescription className="dark:text-green-400">
-                      Your vote has been anonymously and securely recorded in
-                      our system.
+                    <AlertDescription className="text-green-500/80">
+                      Suara Anda telah tercatat secara anonim dan aman di sistem
+                      kami.
                     </AlertDescription>
                   </Alert>
 
                   <div className="space-y-4">
                     <div>
-                      <h3 className="text-sm font-medium text-gray-500 dark:text-gray-300">
+                      <h3 className="text-sm font-medium text-muted-foreground">
                         Transaction ID
                       </h3>
                       <div className="mt-1 flex items-center">
-                        <code className="flex-1 rounded bg-gray-100 px-2 py-1 font-mono text-sm text-gray-800 dark:bg-gray-800 dark:text-gray-100">
+                        <code className="flex-1 rounded border border-white/5 bg-background/50 px-2 py-1 font-mono text-xs text-foreground">
                           {transactionId.slice(0, 6)}...
                           {transactionId.slice(-4)}
                         </code>
@@ -763,7 +826,7 @@ export default function VoteViewPage() {
                               description: 'Transaction ID copied.'
                             });
                           }}
-                          className="ml-2"
+                          className="ml-2 text-muted-foreground hover:text-foreground"
                         >
                           <Copy className="h-4 w-4" />
                           <span className="sr-only">Copy Transaction ID</span>
@@ -772,30 +835,30 @@ export default function VoteViewPage() {
                     </div>
 
                     <div>
-                      <h3 className="text-sm font-medium text-gray-500 dark:text-gray-300">
+                      <h3 className="text-sm font-medium text-muted-foreground">
                         Timestamp
                       </h3>
-                      <p className="mt-1 text-sm text-gray-700 dark:text-gray-200">
+                      <p className="mt-1 text-sm text-foreground">
                         {timestamp}
                       </p>
                     </div>
 
                     <div>
-                      <h3 className="text-sm font-medium text-gray-500 dark:text-gray-300">
+                      <h3 className="text-sm font-medium text-muted-foreground">
                         Election
                       </h3>
-                      <p className="mt-1 text-sm text-gray-700 dark:text-gray-200">
+                      <p className="mt-1 text-sm text-foreground">
                         {electionTitle}
                       </p>
                     </div>
                   </div>
                 </CardContent>
 
-                <CardFooter className="flex flex-col space-y-3">
+                <CardFooter className="relative z-10 flex flex-col space-y-3">
                   <div className="grid w-full grid-cols-2 gap-3">
                     <Button
                       variant="outline"
-                      className="w-full"
+                      className="w-full border-green-500/30 text-green-500 transition-all hover:bg-green-500/10 hover:text-green-400"
                       onClick={() =>
                         window.open(
                           `https://sepolia.etherscan.io/tx/${transactionId}`,
@@ -808,14 +871,14 @@ export default function VoteViewPage() {
                     </Button>
                     <Button
                       variant="outline"
-                      className="w-full"
+                      className="w-full border-green-500/30 text-green-500 transition-all hover:bg-green-500/10 hover:text-green-400"
                       onClick={() => {
                         const url = `https://sepolia.etherscan.io/tx/${transactionId}`;
                         navigator.clipboard.writeText(url);
                         toast({
                           title: 'Share Link Generated',
                           description:
-                            'A link to verify your participation has been copied to clipboard.'
+                            'Link untuk verifikasi partisipasi Anda telah disalin.'
                         });
                       }}
                     >
@@ -827,35 +890,15 @@ export default function VoteViewPage() {
               </Card>
             </div>
           )}
-
-          <Dialog open={showConfirmation} onOpenChange={setShowConfirmation}>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Confirm Your Vote</DialogTitle>
-                <DialogDescription>
-                  Are you sure you want to vote for {selectedCandidate?.name}?
-                </DialogDescription>
-              </DialogHeader>
-              <DialogFooter>
-                <Button
-                  variant="outline"
-                  onClick={() => setShowConfirmation(false)}
-                >
-                  Cancel
-                </Button>
-                <Button onClick={confirmVote}>Confirm Vote</Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
         </div>
 
         {/* loading state */}
         {isLoading && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-80 backdrop-blur-sm">
             <div className="flex flex-col items-center space-y-4">
               <div className="h-12 w-12 animate-spin rounded-full border-4 border-white border-t-transparent"></div>
-              <p className="text-lg text-white">
-                Waiting for transaction confirmation...
+              <p className="text-lg font-medium text-white">
+                Menunggu konfirmasi transaksi...
               </p>
             </div>
           </div>
@@ -866,20 +909,22 @@ export default function VoteViewPage() {
           open={showNotVerifiedDialog}
           onOpenChange={setShowNotVerifiedDialog}
         >
-          <DialogContent className="max-w-md">
+          <DialogContent className="max-w-md border-white/10 bg-background/60 shadow-[0_0_40px_hsla(var(--primary),0.1)] backdrop-blur-2xl">
             <DialogHeader>
-              <DialogTitle>Account Not Verified</DialogTitle>
-              <DialogDescription>
-                Your account is not verified. Please{' '}
+              <DialogTitle className="text-foreground">
+                Akun Belum Terverifikasi
+              </DialogTitle>
+              <DialogDescription className="text-muted-foreground">
+                Akun Anda belum terverifikasi. Silakan{' '}
                 <a
                   href={whatsappLink}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-sm text-primary underline-offset-4 hover:underline"
                 >
-                  Contact Admin
+                  Hubungi Admin
                 </a>{' '}
-                to verify your account and re-login to continue.
+                untuk verifikasi akun dan login kembali.
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
@@ -887,12 +932,35 @@ export default function VoteViewPage() {
                 onClick={() => setShowNotVerifiedDialog(false)}
                 variant="secondary"
               >
-                Close
+                Tutup
               </Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
       </main>
+
+      <Dialog open={showConfirmation} onOpenChange={setShowConfirmation}>
+        <DialogContent className="border-slate-700 bg-slate-900">
+          <DialogHeader>
+            <DialogTitle className="text-white">
+              Konfirmasi Pilihan Anda
+            </DialogTitle>
+            <DialogDescription className="text-slate-400">
+              Apakah Anda yakin memilih {selectedCandidate?.name}?
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setShowConfirmation(false)}
+              className="border-slate-700 text-slate-200 hover:bg-slate-800"
+            >
+              Batal
+            </Button>
+            <Button onClick={confirmVote}>Konfirmasi Vote</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </PageContainer>
   );
 }

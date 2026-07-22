@@ -164,13 +164,11 @@ export default function ResultsViewPage() {
         <div className="mx-auto max-w-7xl space-y-8">
           {/* Header */}
           <div className="space-y-4 text-center">
-            <h1 className="bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-3xl font-bold text-transparent md:text-4xl">
+            <h1 className="bg-gradient-to-r from-primary to-blue-400 bg-clip-text pb-2 text-4xl font-extrabold text-transparent drop-shadow-sm md:text-4xl">
               Election Results
             </h1>
             <p className="mx-auto max-w-2xl text-muted-foreground">
-              Real-time results and vote distribution for the current active
-              election. All data is synchronized with the blockchain for
-              complete transparency.
+              Hasil real-time dari pemilu yang disinkronkan dengan blockchain
             </p>
           </div>
 
@@ -179,14 +177,20 @@ export default function ResultsViewPage() {
             <div className="space-y-8">
               <div className="grid grid-cols-3 gap-4">
                 {[1, 2, 3].map((i) => (
-                  <Skeleton key={i} className="h-64 rounded-xl" />
+                  <Skeleton
+                    key={i}
+                    className="h-64 rounded-xl bg-background/40 opacity-20 backdrop-blur-xl"
+                  />
                 ))}
               </div>
-              <Skeleton className="h-80 rounded-xl" />
-              <Skeleton className="h-80 rounded-xl" />
+              <Skeleton className="h-80 rounded-xl bg-background/40 opacity-20 backdrop-blur-xl" />
+              <Skeleton className="h-80 rounded-xl bg-background/40 opacity-20 backdrop-blur-xl" />
               <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                 {[1, 2, 3].map((i) => (
-                  <Skeleton key={i} className="h-32 rounded-xl" />
+                  <Skeleton
+                    key={i}
+                    className="h-32 rounded-xl bg-background/40 opacity-20 backdrop-blur-xl"
+                  />
                 ))}
               </div>
             </div>
@@ -202,28 +206,33 @@ export default function ResultsViewPage() {
                     <Trophy className="h-6 w-6 text-yellow-500" />
                     <h2 className="text-2xl font-bold">Top Candidates</h2>
                   </div>
+                  <br></br>
                   <div className="grid grid-cols-1 items-end gap-6 md:grid-cols-3">
                     {/* 2nd Place */}
                     {podiumOrder[0] && (
-                      <Card className="border-t-4 border-t-gray-400 transition-shadow duration-300 hover:shadow-lg">
+                      <Card className="group border-t-4 border-x-border/20 border-b-border/20 border-t-slate-300 bg-background/40 backdrop-blur-xl transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_0_20px_rgba(203,213,225,0.2)]">
                         <CardHeader className="pb-2 text-center">
-                          <span className="mb-2 text-4xl">🥈</span>
-                          <CardTitle className="text-lg">2nd Place</CardTitle>
+                          <span className="mb-2 text-4xl drop-shadow-[0_0_10px_rgba(203,213,225,0.8)]">
+                            🥈
+                          </span>
+                          <CardTitle className="text-lg text-slate-300 drop-shadow-sm">
+                            2nd Place
+                          </CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4 text-center">
-                          <div className="relative mx-auto h-24 w-24">
+                          <div className="relative mx-auto h-24 w-24 overflow-hidden rounded-full border-4 border-slate-300 shadow-[0_0_15px_rgba(203,213,225,0.3)]">
                             <Image
                               src={podiumOrder[0].image}
                               alt={podiumOrder[0].name}
                               fill
-                              className="rounded-full border-4 border-gray-400 object-cover"
+                              className="object-cover transition-transform duration-500 group-hover:scale-110"
                             />
                           </div>
-                          <h3 className="text-lg font-bold">
+                          <h3 className="text-lg font-bold text-foreground">
                             {podiumOrder[0].name}
                           </h3>
                           <div className="space-y-1">
-                            <p className="text-2xl font-bold text-gray-600">
+                            <p className="text-2xl font-bold text-slate-300 drop-shadow-[0_0_5px_rgba(203,213,225,0.5)]">
                               {totalVotes > 0
                                 ? (
                                     (podiumOrder[0].votes / totalVotes) *
@@ -242,27 +251,29 @@ export default function ResultsViewPage() {
 
                     {/* 1st Place */}
                     {podiumOrder[1] && (
-                      <Card className="relative z-10 border-t-4 border-t-yellow-500 transition-all duration-300 hover:shadow-2xl md:scale-105">
+                      <Card className="group relative z-10 border-t-4 border-x-border/20 border-b-border/20 border-t-yellow-400 bg-background/40 shadow-[0_0_15px_rgba(250,204,21,0.1)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_0_30px_rgba(250,204,21,0.3)] md:scale-105">
                         <CardHeader className="pb-2 text-center">
-                          <span className="mb-2 text-5xl">🥇</span>
-                          <CardTitle className="text-xl text-yellow-600">
+                          <span className="mb-2 text-5xl drop-shadow-[0_0_15px_rgba(250,204,21,0.8)]">
+                            🥇
+                          </span>
+                          <CardTitle className="text-xl text-yellow-400 drop-shadow-[0_0_5px_rgba(250,204,21,0.5)]">
                             1st Place (Winner)
                           </CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4 text-center">
-                          <div className="relative mx-auto h-32 w-32">
+                          <div className="relative mx-auto h-32 w-32 overflow-hidden rounded-full border-4 border-yellow-400 shadow-[0_0_20px_rgba(250,204,21,0.4)]">
                             <Image
                               src={podiumOrder[1].image}
                               alt={podiumOrder[1].name}
                               fill
-                              className="rounded-full border-4 border-yellow-500 object-cover shadow-lg"
+                              className="object-cover transition-transform duration-500 group-hover:scale-110"
                             />
                           </div>
-                          <h3 className="text-xl font-bold">
+                          <h3 className="text-xl font-bold text-foreground">
                             {podiumOrder[1].name}
                           </h3>
                           <div className="space-y-1">
-                            <p className="text-3xl font-bold text-yellow-600">
+                            <p className="text-3xl font-bold text-yellow-400 drop-shadow-[0_0_8px_rgba(250,204,21,0.6)]">
                               {totalVotes > 0
                                 ? (
                                     (podiumOrder[1].votes / totalVotes) *
@@ -281,25 +292,29 @@ export default function ResultsViewPage() {
 
                     {/* 3rd Place */}
                     {podiumOrder[2] && (
-                      <Card className="border-t-4 border-t-amber-600 transition-shadow duration-300 hover:shadow-lg">
+                      <Card className="group border-t-4 border-x-border/20 border-b-border/20 border-t-amber-500 bg-background/40 backdrop-blur-xl transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_0_20px_rgba(245,158,11,0.2)]">
                         <CardHeader className="pb-2 text-center">
-                          <span className="mb-2 text-4xl">🥉</span>
-                          <CardTitle className="text-lg">3rd Place</CardTitle>
+                          <span className="mb-2 text-4xl drop-shadow-[0_0_10px_rgba(245,158,11,0.8)]">
+                            🥉
+                          </span>
+                          <CardTitle className="text-lg text-amber-500 drop-shadow-sm">
+                            3rd Place
+                          </CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4 text-center">
-                          <div className="relative mx-auto h-24 w-24">
+                          <div className="relative mx-auto h-24 w-24 overflow-hidden rounded-full border-4 border-amber-500 shadow-[0_0_15px_rgba(245,158,11,0.3)]">
                             <Image
                               src={podiumOrder[2].image}
                               alt={podiumOrder[2].name}
                               fill
-                              className="rounded-full border-4 border-amber-600 object-cover"
+                              className="object-cover transition-transform duration-500 group-hover:scale-110"
                             />
                           </div>
-                          <h3 className="text-lg font-bold">
+                          <h3 className="text-lg font-bold text-foreground">
                             {podiumOrder[2].name}
                           </h3>
                           <div className="space-y-1">
-                            <p className="text-2xl font-bold text-amber-600">
+                            <p className="text-2xl font-bold text-amber-500 drop-shadow-[0_0_5px_rgba(245,158,11,0.5)]">
                               {totalVotes > 0
                                 ? (
                                     (podiumOrder[2].votes / totalVotes) *
@@ -323,15 +338,21 @@ export default function ResultsViewPage() {
               <section className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <BarChart3 className="h-6 w-6 text-blue-500" />
-                    <h2 className="text-2xl font-bold">Vote Breakdown</h2>
+                    <BarChart3 className="h-6 w-6 text-primary drop-shadow-[0_0_8px_hsla(var(--primary),0.8)]" />
+                    <h2 className="text-2xl font-bold text-foreground">
+                      Vote Breakdown
+                    </h2>
                   </div>
-                  <Button variant="outline" size="sm">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="border-border/20 bg-background/40 backdrop-blur-md hover:bg-primary/20"
+                  >
                     <Download className="mr-2 h-4 w-4" />
                     Export
                   </Button>
                 </div>
-                <Card className="p-6">
+                <Card className="border-border/20 bg-background/40 p-6 shadow-sm backdrop-blur-xl">
                   <ResponsiveContainer width="100%" height={400}>
                     <BarChart
                       data={chartData}
@@ -349,11 +370,11 @@ export default function ResultsViewPage() {
                         content={({ active, payload }) => {
                           if (active && payload && payload.length) {
                             return (
-                              <Card className="border-0 p-3 shadow-lg">
-                                <p className="font-bold">
+                              <Card className="border border-white/10 bg-background/60 p-3 shadow-[0_0_15px_hsla(var(--primary),0.2)] backdrop-blur-2xl">
+                                <p className="font-bold text-foreground">
                                   {payload[0].payload.name}
                                 </p>
-                                <p className="text-sm">
+                                <p className="text-sm text-primary drop-shadow-[0_0_5px_hsla(var(--primary),0.5)]">
                                   {payload[0].value} votes
                                 </p>
                                 <p className="text-sm text-muted-foreground">
@@ -390,11 +411,11 @@ export default function ResultsViewPage() {
 
               {/* Distribution Pie Chart */}
               <section className="space-y-4">
-                <h2 className="flex items-center gap-2 text-2xl font-bold">
-                  <Users className="h-6 w-6 text-purple-500" />
+                <h2 className="flex items-center gap-2 text-2xl font-bold text-foreground">
+                  <Users className="h-6 w-6 text-purple-400 drop-shadow-[0_0_8px_rgba(168,85,247,0.8)]" />
                   Distribution of Votes
                 </h2>
-                <Card className="p-6">
+                <Card className="border-border/20 bg-background/40 p-6 shadow-sm backdrop-blur-xl">
                   <ResponsiveContainer width="100%" height={400}>
                     <PieChart>
                       <Pie
@@ -429,32 +450,32 @@ export default function ResultsViewPage() {
 
               {/* Footer Statistics */}
               <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                <Card className="transition-shadow hover:shadow-md">
+                <Card className="border-border/20 bg-background/40 backdrop-blur-xl transition-all hover:shadow-[0_0_15px_hsla(var(--primary),0.1)]">
                   <CardContent className="p-6">
                     <p className="mb-1 text-sm text-muted-foreground">
                       Total Votes Cast
                     </p>
-                    <p className="text-4xl font-bold text-blue-600">
+                    <p className="text-4xl font-bold text-primary drop-shadow-[0_0_8px_hsla(var(--primary),0.5)]">
                       {totalVotes.toLocaleString()}
                     </p>
                   </CardContent>
                 </Card>
-                <Card className="transition-shadow hover:shadow-md">
+                <Card className="border-border/20 bg-background/40 backdrop-blur-xl transition-all hover:shadow-[0_0_15px_rgba(250,204,21,0.1)]">
                   <CardContent className="p-6">
                     <p className="mb-1 text-sm text-muted-foreground">
                       Eligible Voters Not Yet Voted
                     </p>
-                    <p className="text-4xl font-bold text-gray-500">
+                    <p className="text-4xl font-bold text-yellow-400 drop-shadow-[0_0_8px_rgba(250,204,21,0.5)]">
                       {(totalRegisteredVoters - totalVotes).toLocaleString()}
                     </p>
                   </CardContent>
                 </Card>
-                <Card className="transition-shadow hover:shadow-md">
+                <Card className="border-border/20 bg-background/40 backdrop-blur-xl transition-all hover:shadow-[0_0_15px_rgba(34,197,94,0.1)]">
                   <CardContent className="p-6">
                     <p className="mb-1 text-sm text-muted-foreground">
                       Voter Turnout
                     </p>
-                    <p className="text-4xl font-bold text-green-600">
+                    <p className="text-4xl font-bold text-green-400 drop-shadow-[0_0_8px_rgba(34,197,94,0.5)]">
                       {percentageVoted}%
                     </p>
                   </CardContent>
@@ -465,12 +486,12 @@ export default function ResultsViewPage() {
 
           {/* Before Election State */}
           {status === 'before' && !isLoading && (
-            <Card className="mx-auto max-w-2xl p-8 text-center">
+            <Card className="mx-auto max-w-2xl border-border/20 bg-background/40 p-8 text-center shadow-sm backdrop-blur-xl">
               <CardHeader>
-                <CardTitle className="text-2xl">
+                <CardTitle className="text-2xl text-foreground">
                   Election Results Coming Soon
                 </CardTitle>
-                <CardDescription>
+                <CardDescription className="text-muted-foreground">
                   The election has not started yet. Results will be available
                   once voting begins.
                 </CardDescription>

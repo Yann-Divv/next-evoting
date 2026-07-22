@@ -77,15 +77,14 @@ export default function CandidatesViewPage() {
     <PageContainer scrollable={true}>
       <main className="flex-1 overflow-auto p-8">
         <div className="mx-auto max-w-6xl">
-          <Card className="group relative mb-8 overflow-hidden border-border/20 bg-background/40 shadow-lg backdrop-blur-xl">
+          <Card className="group relative mb-8 overflow-hidden border-border/20 bg-background/40 shadow-lg backdrop-blur-xl transition-all duration-500 hover:-translate-y-1 hover:shadow-primary/20">
             <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-blue-500/5 opacity-50" />
-            <CardHeader className="relative z-10">
+            <CardHeader className="relative z-10 ">
               <CardTitle className="bg-gradient-to-r from-primary to-blue-400 bg-clip-text pb-2 text-center text-4xl font-extrabold text-transparent drop-shadow-sm">
                 Candidates
               </CardTitle>
               <CardDescription className="text-center">
-                Learn about the candidates running in the 2025 General Election
-                of Himatif
+                Learn about the candidates running in the active election
               </CardDescription>
             </CardHeader>
           </Card>
