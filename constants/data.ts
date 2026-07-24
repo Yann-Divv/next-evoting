@@ -168,16 +168,16 @@ export const adminNavItems: NavItem[] = [
     label: 'Dashboard'
   },
   {
-    title: 'Election',
-    href: '/admin/election',
-    icon: 'post',
-    label: 'election'
-  },
-  {
     title: 'Candidates',
     href: '/admin/candidates',
     icon: 'user2',
     label: 'users'
+  },
+  {
+    title: 'Election',
+    href: '/admin/election',
+    icon: 'post',
+    label: 'election'
   },
   {
     title: 'Results',

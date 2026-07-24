@@ -1,12 +1,23 @@
 'use client';
 
 import * as React from 'react';
+import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { format } from 'date-fns';
-import { CalendarIcon } from 'lucide-react';
+import {
+  CheckCircle2,
+  ChevronRight,
+  Users,
+  CalendarClock,
+  Rocket,
+  ArrowLeft,
+  ArrowRight,
+  ExternalLink,
+  Clock,
+  CalendarRange
+} from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { toast } from '@/components/ui/use-toast';
@@ -21,15 +32,9 @@ import {
 } from '@/components/ui/form';
 import { Button } from '@/components/ui/button';
 import { DateTimePicker } from '../date-picker';
-import {
-  Popover,
-  PopoverTrigger,
-  PopoverContent
-} from '@/components/ui/popover';
 import PageContainer from '@/components/layout/page-container';
 import {
   AlertDialog,
-  AlertDialogTrigger,
   AlertDialogContent,
   AlertDialogHeader,
   AlertDialogTitle,
@@ -61,6 +66,12 @@ type Candidate = {
   bio: string;
 };
 
+const steps = [
+  { id: 0, label: 'Candidates', icon: Users },
+  { id: 1, label: 'Schedule', icon: CalendarClock },
+  { id: 2, label: 'Confirm', icon: Rocket }
+];
+
 export default function ElectionManagementPage({
   electionId
 }: {
@@ -85,14 +96,12 @@ export default function ElectionManagementPage({
     defaultValues: initialSchedule
   });
 
-  // Breadcrumbs data
   const breadcrumbItems = [
     { title: 'Dashboard', link: '/admin' },
     { title: 'Election', link: '/admin/election' },
     { title: 'Setup', link: `/admin/election/${electionId}` }
   ];
 
-  // Load candidates for Step 1
   useEffect(() => {
     (async () => {
       try {
@@ -111,7 +120,6 @@ export default function ElectionManagementPage({
 
   useEffect(() => {
     let cancelled = false;
-
     (async () => {
       try {
         const res = await fetch(
@@ -156,7 +164,6 @@ export default function ElectionManagementPage({
         if (!cancelled) setIsLoading(false);
       }
     })();
-
     return () => {
       cancelled = true;
     };
@@ -179,7 +186,6 @@ export default function ElectionManagementPage({
           }
         })
       });
-
       toast({
         title: 'Election settings applied',
         description: 'Election settings have been updated successfully.'
@@ -204,61 +210,11 @@ export default function ElectionManagementPage({
     setIsDialogOpen(true);
   };
 
-  // implementasi untuk validation check
-  // const onSubmit = async (data: z.infer<typeof FormSchema>) => {
-  //   try {
-  //     // Manual validation check (optional - schema sudah handle ini)
-  //     if (data.schedule.from >= data.schedule.to) {
-  //       toast({
-  //         title: "Invalid Schedule",
-  //         description: "End date and time must be after start date and time.",
-  //         variant: "destructive",
-  //       })
-  //       return
-  //     }
-
-  //     // Check if dates are in the past
-  //     if (data.schedule.from < new Date()) {
-  //       toast({
-  //         title: "Invalid Start Date",
-  //         description: "Start date cannot be in the past.",
-  //         variant: "destructive",
-  //       })
-  //       return
-  //     }
-
-  //     await setDoc(doc(db, "election", "settings"), {
-  //       isElectionActive: data.isElectionActive,
-  //       schedule: {
-  //         from: data.schedule.from.toISOString(),
-  //         to: data.schedule.to.toISOString(),
-  //       },
-  //     })
-
-  //     toast({
-  //       title: "Election settings applied",
-  //       description: "Election settings have been updated successfully.",
-  //     })
-  //   } catch (error) {
-  //     console.error("Error updating election settings:", error)
-  //     toast({
-  //       title: "Error",
-  //       description: "Failed to update election settings. Please try again.",
-  //       variant: "destructive",
-  //     })
-  //   }
-  // }
-
-  // Handler untuk AlertDialog confirmation dengan error handling
   const handleConfirmSubmit = async () => {
     try {
-      // Trigger form validation
       const isValid = await form.trigger();
-
       if (!isValid) {
-        // Get form errors
         const errors = form.formState.errors;
-
         if (errors.schedule?.message) {
           toast({
             title: 'Invalid Schedule',
@@ -284,11 +240,9 @@ export default function ElectionManagementPage({
             variant: 'destructive'
           });
         }
-
         setIsDialogOpen(false);
         return;
       }
-
       const formData = form.getValues();
       await saveSettings(formData);
       setIsDialogOpen(false);
@@ -314,95 +268,81 @@ export default function ElectionManagementPage({
     setStep(1);
   };
 
-  // skeleton loading ui
+  // ─── Loading Skeleton ───────────────────────────────────────────────────────
   if (isLoading) {
     return (
       <PageContainer scrollable={true}>
-        <div className="space-y-4">
-          {/* Breadcrumbs skeleton */}
+        <div className="space-y-6">
           <Breadcrumbs items={breadcrumbItems} />
-
-          {/* Title and description skeleton */}
-          <h1 className="text-3xl font-bold tracking-tight">
-            Election Management
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Manage election schedule for the current election.
-          </p>
-
-          {/* Form fields skeleton */}
-          <div className="space-y-6">
-            {/* Start Date & Time skeleton */}
-            <div className="space-y-4 rounded-lg border p-4">
-              <Skeleton className="h-6 w-32" /> {/* Label */}
-              <Skeleton className="h-4 w-48" /> {/* Description */}
-              <div className="flex gap-4">
-                <div className="flex-1 space-y-3">
-                  {/* <Skeleton className="h-4 w-20" /> */}
-                  <Skeleton className="h-8 w-full" /> {/* Date picker */}
-                </div>
-                <div className="min-w-[120px] space-y-3">
-                  {/* <Skeleton className="h-4 w-12" /> */}
-                  <Skeleton className="h-8 w-full" /> {/* Time input */}
-                </div>
-              </div>
-            </div>
-
-            {/* End Date & Time skeleton */}
-            <div className="space-y-4 rounded-lg border p-4">
-              <Skeleton className="h-6 w-28" /> {/* Label */}
-              <Skeleton className="h-4 w-52" /> {/* Description */}
-              <div className="flex gap-4">
-                <div className="flex-1 space-y-3">
-                  {/* <Skeleton className="h-4 w-18" /> */}
-                  <Skeleton className="h-8 w-full" /> {/* Date picker */}
-                </div>
-                <div className="min-w-[120px] space-y-3">
-                  {/* <Skeleton className="h-4 w-12" /> */}
-                  <Skeleton className="h-8 w-full" /> {/* Time input */}
-                </div>
-              </div>
-            </div>
-
-            {/* Button skeleton */}
-            <div className="flex justify-end">
-              <Skeleton className="h-8 w-32" />
-            </div>
+          <div className="space-y-2">
+            <Skeleton className="h-9 w-64 bg-primary/10" />
+            <Skeleton className="h-4 w-80 bg-primary/10" />
+          </div>
+          {/* Step Bar Skeleton */}
+          <div className="flex gap-2">
+            {[1, 2, 3].map((i) => (
+              <Skeleton
+                key={i}
+                className="h-10 w-32 rounded-full bg-primary/10"
+              />
+            ))}
+          </div>
+          <div className="space-y-4 rounded-2xl border border-border/20 bg-background/40 p-6 backdrop-blur-xl">
+            <Skeleton className="h-6 w-40 bg-primary/10" />
+            <Skeleton className="h-4 w-56 bg-primary/10" />
+            {[1, 2, 3].map((i) => (
+              <Skeleton
+                key={i}
+                className="h-16 w-full rounded-xl bg-primary/10"
+              />
+            ))}
           </div>
         </div>
       </PageContainer>
     );
   }
 
-  const renderStepHeader = () => (
-    <div className="flex items-center gap-2 text-sm">
-      <div
-        className={cn(
-          'rounded-full px-2 py-1',
-          step === 0 ? 'bg-primary text-primary-foreground' : 'bg-muted'
-        )}
-      >
-        1. Candidates
-      </div>
-      <div
-        className={cn(
-          'rounded-full px-2 py-1',
-          step === 1 ? 'bg-primary text-primary-foreground' : 'bg-muted'
-        )}
-      >
-        2. Schedule
-      </div>
-      <div
-        className={cn(
-          'rounded-full px-2 py-1',
-          step === 2 ? 'bg-primary text-primary-foreground' : 'bg-muted'
-        )}
-      >
-        3. Confirm
-      </div>
+  // ─── Step Indicator ─────────────────────────────────────────────────────────
+  const StepIndicator = () => (
+    <div className="flex items-center gap-1 sm:gap-2">
+      {steps.map((s, i) => {
+        const Icon = s.icon;
+        const isActive = step === s.id;
+        const isDone = step > s.id;
+        return (
+          <React.Fragment key={s.id}>
+            <div
+              className={cn(
+                'flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition-all duration-300',
+                isActive
+                  ? 'border-primary/50 bg-primary/20 text-primary shadow-[0_0_12px_rgba(var(--primary),0.3)]'
+                  : isDone
+                  ? 'border-green-500/30 bg-green-500/10 text-green-400'
+                  : 'border-border/20 bg-background/40 text-muted-foreground'
+              )}
+            >
+              {isDone ? (
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+              ) : (
+                <Icon className="h-3.5 w-3.5 shrink-0" />
+              )}
+              <span className="hidden sm:inline">{s.label}</span>
+            </div>
+            {i < steps.length - 1 && (
+              <ChevronRight
+                className={cn(
+                  'h-3.5 w-3.5 shrink-0',
+                  step > s.id ? 'text-green-400' : 'text-border/50'
+                )}
+              />
+            )}
+          </React.Fragment>
+        );
+      })}
     </div>
   );
 
+  // ─── Candidate Preview in Confirm Dialog ────────────────────────────────────
   const SelectedCandidates = () => {
     const selected = candidates.filter((c) => selectedIds.includes(c.id));
     return (
@@ -412,13 +352,21 @@ export default function ElectionManagementPage({
             No candidates selected.
           </p>
         ) : (
-          <ul className="ml-5 list-disc">
+          <div className="flex flex-wrap gap-2">
             {selected.map((c) => (
-              <li key={c.id}>
-                {c.name} — {c.party}
-              </li>
+              <div
+                key={c.id}
+                className="flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1"
+              >
+                <span className="text-xs font-medium text-primary">
+                  {c.name}
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  — {c.party}
+                </span>
+              </div>
             ))}
-          </ul>
+          </div>
         )}
       </div>
     );
@@ -426,175 +374,289 @@ export default function ElectionManagementPage({
 
   return (
     <PageContainer scrollable={true}>
-      <div className="space-y-4">
+      <div className="space-y-6">
         <Breadcrumbs items={breadcrumbItems} />
-        <div className="flex items-center justify-between">
-          <h1 className="text-3xl font-bold tracking-tight">
-            {electionName || 'Election Setup'}
-          </h1>
-          {renderStepHeader()}
-        </div>
-        <p className="text-sm text-muted-foreground">
-          Configure candidates, schedule, and start the election.
-        </p>
 
-        {/* Step Content */}
+        {/* Header */}
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div>
+            <h1 className="bg-gradient-to-r from-primary to-blue-400 bg-clip-text text-3xl font-extrabold text-transparent drop-shadow-sm">
+              {electionName || 'Election Setup'}
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Configure candidates, schedule, and activate the election.
+            </p>
+          </div>
+          <StepIndicator />
+        </div>
+
+        {/* ── Step 0 : Candidates ─────────────────────────────────────────── */}
         {step === 0 && (
-          <div className="space-y-4 rounded-lg border p-4">
+          <div className="space-y-4 rounded-2xl border border-border/20 bg-background/40 p-6 shadow-[0_0_20px_rgba(var(--primary),0.05)] backdrop-blur-xl">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-lg font-semibold">Select Candidates</h2>
-                <p className="text-sm text-muted-foreground">
+                <h2 className="flex items-center gap-2 text-lg font-bold">
+                  <Users className="h-5 w-5 text-primary drop-shadow-[0_0_6px_rgba(var(--primary),0.8)]" />
+                  Select Candidates
+                </h2>
+                <p className="mt-0.5 text-sm text-muted-foreground">
                   Choose the candidates to include in this election.
                 </p>
               </div>
-              <div className="text-sm text-muted-foreground">
-                Selected: {selectedIds.length}
+              <div className="rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+                {selectedIds.length} / {candidates.length} Selected
               </div>
             </div>
-            <div className="space-y-2">
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {candidates.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
-                  No candidates found. Add candidates first in the Candidates
-                  menu.
-                </p>
+                <div className="col-span-2 py-8 text-center">
+                  <Users className="mx-auto mb-3 h-10 w-10 text-muted-foreground/30" />
+                  <p className="text-sm text-muted-foreground">
+                    No candidates found. Add candidates first.
+                  </p>
+                </div>
               ) : (
-                candidates.map((c) => (
-                  <label
-                    key={c.id}
-                    className="flex items-center gap-3 rounded-md border p-3"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={selectedIds.includes(c.id)}
-                      onChange={(e) => {
-                        const checked = e.target.checked;
-                        setSelectedIds((prev) => {
-                          if (checked) {
-                            return prev.includes(c.id) ? prev : [...prev, c.id];
-                          } else {
-                            return prev.filter((id) => id !== c.id);
-                          }
-                        });
-                      }}
-                    />
-                    <span className="font-medium">{c.name}</span>
-                    <span className="text-xs text-muted-foreground">
-                      — {c.party}
-                    </span>
-                  </label>
-                ))
+                candidates.map((c) => {
+                  const isSelected = selectedIds.includes(c.id);
+                  return (
+                    <label
+                      key={c.id}
+                      className={cn(
+                        'flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition-all duration-200',
+                        isSelected
+                          ? 'border-primary/50 bg-primary/10 shadow-[0_0_10px_rgba(var(--primary),0.15)]'
+                          : 'border-border/20 bg-background/20 hover:border-border/50 hover:bg-background/40'
+                      )}
+                    >
+                      <input
+                        type="checkbox"
+                        className="sr-only"
+                        checked={isSelected}
+                        onChange={(e) => {
+                          const checked = e.target.checked;
+                          setSelectedIds((prev) => {
+                            if (checked)
+                              return prev.includes(c.id)
+                                ? prev
+                                : [...prev, c.id];
+                            else return prev.filter((id) => id !== c.id);
+                          });
+                        }}
+                      />
+                      {/* Custom Checkbox */}
+                      <div
+                        className={cn(
+                          'flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 transition-all',
+                          isSelected
+                            ? 'border-primary bg-primary'
+                            : 'border-border/50 bg-background/40'
+                        )}
+                      >
+                        {isSelected && (
+                          <CheckCircle2 className="h-3.5 w-3.5 text-primary-foreground" />
+                        )}
+                      </div>
+                      {/* Candidate Info */}
+                      <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full border border-border/30">
+                        {c.image && (
+                          <Image
+                            src={c.image}
+                            alt={c.name}
+                            fill
+                            className="object-cover"
+                          />
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <p
+                          className={cn(
+                            'truncate text-sm font-semibold',
+                            isSelected ? 'text-primary' : 'text-foreground'
+                          )}
+                        >
+                          {c.name}
+                        </p>
+                        <p className="truncate text-xs text-muted-foreground">
+                          {c.party}
+                        </p>
+                      </div>
+                    </label>
+                  );
+                })
               )}
             </div>
-            <div className="flex justify-end gap-2">
+
+            <div className="flex justify-between border-t border-border/10 pt-2">
               <Button
                 variant="outline"
+                className="gap-2 border-white/10 bg-transparent hover:bg-white/5"
                 onClick={() => window.open('/admin/candidates', '_blank')}
               >
+                <ExternalLink className="h-4 w-4" />
                 Manage Candidates
               </Button>
               <Button
                 onClick={() => setStep(1)}
                 disabled={candidates.length === 0 || selectedIds.length === 0}
+                className="gap-2 bg-primary/80 shadow-[0_0_15px_rgba(var(--primary),0.4)] hover:bg-primary"
               >
                 Next
+                <ArrowRight className="h-4 w-4" />
               </Button>
             </div>
           </div>
         )}
 
+        {/* ── Step 1 : Schedule ───────────────────────────────────────────── */}
         {step === 1 && (
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              <FormField
-                control={form.control}
-                name="schedule.from"
-                render={({ field }) => (
-                  <FormItem className="rounded-lg border p-4">
-                    <FormLabel className="mb-2 block text-base">
-                      Election Start
-                    </FormLabel>
-                    <FormDescription>
-                      Set when the election will start.
-                    </FormDescription>
-                    <FormControl>
-                      <DateTimePicker
-                        label="Start"
-                        value={field.value}
-                        onChange={field.onChange}
-                        placeholder="Select start date and time"
-                        minDate={new Date()}
-                        id="election-start"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="schedule.to"
-                render={({ field }) => (
-                  <FormItem className="rounded-lg border p-4">
-                    <FormLabel className="mb-2 block text-base">
-                      Election End
-                    </FormLabel>
-                    <FormDescription>
-                      Set when the election will end.
-                    </FormDescription>
-                    <FormControl>
-                      <DateTimePicker
-                        label="End"
-                        value={field.value}
-                        onChange={field.onChange}
-                        placeholder="Select end date and time"
-                        minDate={form.watch('schedule.from') || new Date()}
-                        id="election-end"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <div className="flex justify-between">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <div className="space-y-6 rounded-2xl border border-border/20 bg-background/40 p-6 shadow-[0_0_20px_rgba(var(--primary),0.05)] backdrop-blur-xl">
+                <div>
+                  <h2 className="flex items-center gap-2 text-lg font-bold">
+                    <CalendarClock className="h-5 w-5 text-primary drop-shadow-[0_0_6px_rgba(var(--primary),0.8)]" />
+                    Set Election Schedule
+                  </h2>
+                  <p className="mt-0.5 text-sm text-muted-foreground">
+                    Configure the start and end times for this election.
+                  </p>
+                </div>
+
+                <FormField
+                  control={form.control}
+                  name="schedule.from"
+                  render={({ field }) => (
+                    <FormItem className="rounded-xl border border-border/20 bg-background/30 p-4">
+                      <FormLabel className="mb-1 flex items-center gap-2 text-base font-semibold text-foreground">
+                        <Clock className="h-4 w-4 text-primary" />
+                        Election Start
+                      </FormLabel>
+                      <FormDescription className="mb-3 text-xs text-muted-foreground">
+                        Set when the election will begin.
+                      </FormDescription>
+                      <FormControl>
+                        <DateTimePicker
+                          label="Start"
+                          value={field.value}
+                          onChange={field.onChange}
+                          placeholder="Select start date and time"
+                          minDate={new Date()}
+                          id="election-start"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="schedule.to"
+                  render={({ field }) => (
+                    <FormItem className="rounded-xl border border-border/20 bg-background/30 p-4">
+                      <FormLabel className="mb-1 flex items-center gap-2 text-base font-semibold text-foreground">
+                        <CalendarRange className="h-4 w-4 text-primary" />
+                        Election End
+                      </FormLabel>
+                      <FormDescription className="mb-3 text-xs text-muted-foreground">
+                        Set when the election will close.
+                      </FormDescription>
+                      <FormControl>
+                        <DateTimePicker
+                          label="End"
+                          value={field.value}
+                          onChange={field.onChange}
+                          placeholder="Select end date and time"
+                          minDate={form.watch('schedule.from') || new Date()}
+                          id="election-end"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <div className="flex justify-between pt-2">
                 <Button
                   type="button"
                   variant="outline"
+                  className="gap-2 border-white/10 bg-transparent hover:bg-white/5"
                   onClick={() => setStep(0)}
                 >
+                  <ArrowLeft className="h-4 w-4" />
                   Back
                 </Button>
-                <Button type="submit">Next</Button>
+                <Button
+                  type="submit"
+                  className="gap-2 bg-primary/80 shadow-[0_0_15px_rgba(var(--primary),0.4)] hover:bg-primary"
+                >
+                  Review & Confirm
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
               </div>
             </form>
           </Form>
         )}
 
+        {/* ── Confirm Alert Dialog ────────────────────────────────────────── */}
         <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <AlertDialogContent>
+          <AlertDialogContent className="max-w-lg border-white/10 bg-background/60 shadow-[0_0_40px_rgba(var(--primary),0.15)] backdrop-blur-2xl">
             <AlertDialogHeader>
-              <AlertDialogTitle>Confirm Election Settings</AlertDialogTitle>
-              <AlertDialogDescription>
-                Review candidates and schedule before starting the election.
+              <AlertDialogTitle className="bg-gradient-to-r from-primary to-cyan-400 bg-clip-text text-xl font-bold text-transparent">
+                Confirm Election Settings
+              </AlertDialogTitle>
+              <AlertDialogDescription className="text-muted-foreground">
+                Review your selections before launching the election.
               </AlertDialogDescription>
             </AlertDialogHeader>
+
             <div className="space-y-4 py-2">
-              <div>
-                <h3 className="mb-1 font-semibold">Candidates</h3>
+              {/* Candidates Summary */}
+              <div className="space-y-2 rounded-xl border border-border/20 bg-background/30 p-4">
+                <h3 className="flex items-center gap-2 text-sm font-semibold">
+                  <Users className="h-4 w-4 text-primary" />
+                  Candidates
+                </h3>
                 <SelectedCandidates />
               </div>
-              <div className="text-sm">
-                <h3 className="mb-1 font-semibold">Schedule</h3>
-                <p>From: {form.getValues('schedule.from')?.toLocaleString()}</p>
-                <p>To: {form.getValues('schedule.to')?.toLocaleString()}</p>
+              {/* Schedule Summary */}
+              <div className="space-y-2 rounded-xl border border-border/20 bg-background/30 p-4">
+                <h3 className="flex items-center gap-2 text-sm font-semibold">
+                  <CalendarClock className="h-4 w-4 text-primary" />
+                  Schedule
+                </h3>
+                <div className="space-y-1 text-sm">
+                  <p className="text-muted-foreground">
+                    <span className="font-medium text-foreground/80">
+                      Start:{' '}
+                    </span>
+                    {form.getValues('schedule.from')?.toLocaleString()}
+                  </p>
+                  <p className="text-muted-foreground">
+                    <span className="font-medium text-foreground/80">
+                      End:{' '}
+                    </span>
+                    {form.getValues('schedule.to')?.toLocaleString()}
+                  </p>
+                </div>
               </div>
             </div>
-            <AlertDialogFooter>
-              <AlertDialogCancel onClick={handleCancelConfirm}>
-                Batalkan
+
+            <AlertDialogFooter className="gap-2">
+              <AlertDialogCancel
+                onClick={handleCancelConfirm}
+                className="border-white/10 bg-transparent hover:bg-white/5"
+              >
+                Back to Edit
               </AlertDialogCancel>
-              <AlertDialogAction onClick={handleConfirmSubmit}>
-                Confirm & Start
+              <AlertDialogAction
+                onClick={handleConfirmSubmit}
+                className="gap-2 bg-primary/80 shadow-[0_0_15px_rgba(var(--primary),0.5)] hover:bg-primary"
+              >
+                <Rocket className="h-4 w-4" />
+                Confirm & Launch
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
