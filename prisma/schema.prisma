@@ -17,7 +17,8 @@ model User {
   id             String   @id @default(cuid())
   name           String?
   email          String   @unique
-  password       String
+  password       String?
+  image          String?
   role           String   @default("user")
   emailVerified  DateTime?
   createdAt      DateTime @default(now())
@@ -58,6 +59,14 @@ model Session {
   expires      DateTime
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
 }
 
 

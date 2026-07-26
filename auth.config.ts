@@ -1,21 +1,29 @@
-import { NextAuthOptions } from "next-auth"
-import CredentialsProvider from "next-auth/providers/credentials"
-import { compare } from "bcrypt"
-import { prisma } from "@/lib/prisma"
+import { NextAuthOptions } from 'next-auth';
+import CredentialsProvider from 'next-auth/providers/credentials';
+import GoogleProvider from 'next-auth/providers/google';
+import { compare } from 'bcrypt';
+import { prisma } from '@/lib/prisma';
+import { PrismaAdapter } from '@next-auth/prisma-adapter';
 
 const authConfig: NextAuthOptions = {
+  adapter: PrismaAdapter(prisma),
   providers: [
+    GoogleProvider({
+      clientId: process.env.GOOGLE_CLIENT_ID!,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+      allowDangerousEmailAccountLinking: true
+    }),
     CredentialsProvider({
-      name: "credentials",
+      name: 'credentials',
       credentials: {
-        email: { label: "Email", type: "text" },
-        password: { label: "Password", type: "password" },
+        email: { label: 'Email', type: 'text' },
+        password: { label: 'Password', type: 'password' }
       },
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) return null;
 
         const user = await prisma.user.findUnique({
-          where: { email: credentials.email },
+          where: { email: credentials.email }
         });
 
         if (!user || !user.password) return null;
@@ -27,15 +35,15 @@ const authConfig: NextAuthOptions = {
           id: user.id,
           name: user.name as string,
           email: user.email,
-          role: user.role as "user" | "admin",
-          status: user.status as "Verified" | "Not Verified",
+          role: user.role as 'user' | 'admin',
+          status: user.status as 'Verified' | 'Not Verified',
           hasVoted: user.hasVoted
         };
-      },
-    }),
+      }
+    })
   ],
   session: {
-    strategy: "jwt",
+    strategy: 'jwt'
   },
   callbacks: {
     async jwt({ token, user }) {
@@ -48,15 +56,15 @@ const authConfig: NextAuthOptions = {
     async session({ session, token }) {
       if (session.user) {
         session.user.id = token.id as string;
-        session.user.role = token.role as "user" | "admin";
+        session.user.role = token.role as 'user' | 'admin';
       }
       return session;
-    },
+    }
   },
   pages: {
-    signIn: "/signin",
+    signIn: '/'
   },
-  secret: process.env.NEXTAUTH_SECRET,
-}
+  secret: process.env.NEXTAUTH_SECRET
+};
 
 export default authConfig;
