@@ -24,7 +24,8 @@ import {
   List,
   Copy,
   UserRoundX,
-  ArrowUpRight
+  ArrowUpRight,
+  Database
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -40,6 +41,7 @@ import { Progress } from '@/components/ui/progress';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { getTotalVotesCast } from '@/utils/getContract';
 import { toast } from '@/components/ui/use-toast';
+import { ethers } from 'ethers';
 
 export default function OverViewPage() {
   const [voterCount, setVoterCount] = useState<number | null>(null);
@@ -55,6 +57,7 @@ export default function OverViewPage() {
     from: Date;
     to: Date;
   } | null>(null);
+  const [currentBlock, setCurrentBlock] = useState<number | null>(null);
   const contractAddress = process.env.NEXT_PUBLIC_CONTRACT_ADDRESS ?? '';
   const [copied, setCopied] = useState(false);
 
@@ -175,7 +178,39 @@ export default function OverViewPage() {
     fetchUnverifiedUsers();
   }, []);
 
-  // Fetching voter not verified
+  // Real-time block number monitoring
+  useEffect(() => {
+    let provider: ethers.JsonRpcProvider | null = null;
+
+    const setupBlockListener = async () => {
+      try {
+        // Using JsonRpcProvider for background polling without Metamask prompt
+        provider = new ethers.JsonRpcProvider('http://127.0.0.1:8545');
+
+        // Get initial block
+        const blockNumber = await provider.getBlockNumber();
+        setCurrentBlock(blockNumber);
+
+        // Listen for new blocks
+        provider.on('block', (blockNumber) => {
+          setCurrentBlock(blockNumber);
+        });
+      } catch (error) {
+        console.error(
+          'Failed to connect to blockchain for block monitoring:',
+          error
+        );
+      }
+    };
+
+    setupBlockListener();
+
+    return () => {
+      if (provider) {
+        provider.removeAllListeners('block');
+      }
+    };
+  }, []);
 
   return (
     <PageContainer scrollable={true}>
@@ -261,25 +296,22 @@ export default function OverViewPage() {
             </CardContent>
           </Card>
 
-          {/* Voter not Verified */}
-          <Card className="group border-border/20 bg-background/40 backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_0_20px_rgba(239,68,68,0.15)]">
+          {/* Blockchain Block Number */}
+          <Card className="group border-border/20 bg-background/40 backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_0_20px_rgba(255,0,0,0.15)]">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium text-foreground">
-                Unverified Voters
+                Current Block
               </CardTitle>
-              <UserRoundX className="h-5 w-5 text-red-400 drop-shadow-[0_0_8px_rgba(239,68,68,0.8)] transition-transform group-hover:scale-110" />
+              <Database className="h-5 w-5 text-red-400 drop-shadow-[0_0_8px_rgba(255,0,0,0.8)] transition-transform group-hover:scale-110" />
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold text-foreground">
-                {unverifiedCount !== null ? unverifiedCount : '...'}
+              <div className="flex items-baseline gap-2">
+                <div className="text-xl font-bold text-foreground">
+                  {currentBlock !== null ? `Block-${currentBlock}` : '...'}
+                </div>
+                <div className="h-2 w-2 animate-pulse rounded-full bg-blue-400" />
               </div>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {unverifiedCount === null
-                  ? 'Loading...'
-                  : unverifiedCount > 0
-                  ? 'Require admin verification'
-                  : 'All users verified'}
-              </p>
+              <p className="mt-1 text-xs text-muted-foreground">Real-time</p>
             </CardContent>
           </Card>
 

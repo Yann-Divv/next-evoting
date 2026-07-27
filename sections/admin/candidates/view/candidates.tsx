@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, memo } from 'react';
 import Image from 'next/image';
 import PageContainer from '@/components/layout/page-container';
 import { Button } from '@/components/ui/button';
@@ -29,6 +29,161 @@ type Candidate = {
   votes: number;
 };
 
+// ─── Shared Dialog Form Fields ───────────────────────────────────────────────
+const CandidateFormFields = memo(
+  ({
+    data,
+    onChange,
+    onFileChange
+  }: {
+    data: Candidate;
+    onChange: (updated: Candidate) => void;
+    onFileChange: (file: File) => void;
+  }) => {
+    return (
+      <div className="grid gap-4 py-2">
+        <div className="space-y-2">
+          <Label htmlFor="candidate-name" className="text-foreground/80">
+            Candidate Name <span className="text-red-500">*</span>
+          </Label>
+          <Input
+            id="candidate-name"
+            placeholder="e.g. Budi Santoso"
+            value={data.name}
+            onChange={(e) => onChange({ ...data, name: e.target.value })}
+            className="border-white/10 bg-background/50 transition-all focus:border-primary focus:ring-primary/50"
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="candidate-party" className="text-foreground/80">
+            Party <span className="text-red-500">*</span>
+          </Label>
+          <Input
+            id="candidate-party"
+            placeholder="e.g. Partai Maju"
+            value={data.party}
+            onChange={(e) => onChange({ ...data, party: e.target.value })}
+            className="border-white/10 bg-background/50 transition-all focus:border-primary focus:ring-primary/50"
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="candidate-photo" className="text-foreground/80">
+            Profile Photo <span className="text-red-500">*</span>
+          </Label>
+          <Input
+            id="candidate-photo"
+            type="file"
+            accept=".jpg, .jpeg, .png"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) {
+                onFileChange(file);
+                // We don't update data.image with e.target.value because it's a fakepath
+                // The actual image update happens on the server after upload
+              }
+            }}
+            className="border-white/10 bg-background/50 transition-all file:mr-4 file:rounded-md file:border-0 file:bg-primary/20 file:px-2 file:text-primary file:hover:bg-primary/30 focus:border-primary focus:ring-primary/50"
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="candidate-bio" className="text-foreground/80">
+            Description <span className="text-red-500">*</span>
+          </Label>
+          <Textarea
+            id="candidate-bio"
+            placeholder="Short candidate description..."
+            value={data.bio}
+            onChange={(e) => onChange({ ...data, bio: e.target.value })}
+            rows={3}
+            className="border-white/10 bg-background/50 transition-all focus:border-primary focus:ring-primary/50"
+          />
+        </div>
+      </div>
+    );
+  }
+);
+CandidateFormFields.displayName = 'CandidateFormFields';
+
+// ─── Candidate Card Component ────────────────────────────────────────────────
+const CandidateCard = memo(
+  ({
+    candidate,
+    onEdit,
+    onDelete
+  }: {
+    candidate: Candidate;
+    onEdit: (candidate: Candidate) => void;
+    onDelete: (candidate: Candidate) => void;
+  }) => {
+    return (
+      <div className="group relative flex flex-col items-center overflow-hidden rounded-2xl border border-border/20 bg-background/40 backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-[0_0_30px_rgba(var(--primary),0.15)]">
+        {/* Glow blob behind photo */}
+        <div className="pointer-events-none absolute left-1/2 top-4 h-24 w-24 -translate-x-1/2 rounded-full bg-primary/20 opacity-0 blur-2xl transition-opacity group-hover:opacity-60" />
+
+        {/* Top accent bar */}
+        <div className="h-1.5 w-full bg-gradient-to-r from-primary/60 via-cyan-400/60 to-blue-500/60" />
+
+        {/* Photo */}
+        <div className="relative mt-6 h-24 w-24 shrink-0 overflow-hidden rounded-full border-2 border-border/20 transition-all duration-300 group-hover:border-primary/50 group-hover:shadow-[0_0_16px_rgba(var(--primary),0.5)]">
+          {candidate.image ? (
+            <Image
+              src={candidate.image}
+              alt={candidate.name}
+              fill
+              className="object-cover"
+            />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center bg-primary/10">
+              <UserRound className="h-10 w-10 text-primary/50" />
+            </div>
+          )}
+        </div>
+
+        {/* Info */}
+        <div className="w-full flex-1 px-4 pb-2 pt-3 text-center">
+          <h3 className="truncate text-base font-bold text-foreground transition-colors group-hover:text-primary">
+            {candidate.name}
+          </h3>
+          <p className="mt-0.5 truncate text-xs text-muted-foreground">
+            {candidate.party}
+          </p>
+          {candidate.bio && (
+            <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-muted-foreground/70">
+              {candidate.bio}
+            </p>
+          )}
+        </div>
+
+        {/* Action Buttons */}
+        <div className="mt-2 flex w-full gap-3 border-t border-border/10 p-3">
+          <Button
+            variant="outline"
+            className="group/btn flex-1 border-primary/20 bg-primary/10 text-primary shadow-[0_0_10px_rgba(var(--primary),0.05)] transition-all hover:border-primary/40 hover:bg-primary/20"
+            onClick={() => onEdit(candidate)}
+          >
+            <Pencil className="mr-2 h-4 w-4" />
+            Manage
+          </Button>
+          <Button
+            variant="outline"
+            className="shrink-0 border-red-500/20 bg-red-500/5 text-red-500 shadow-[0_0_10px_rgba(239,68,68,0.05)] transition-all hover:border-red-500/50 hover:bg-red-500/20 hover:text-red-400"
+            onClick={() => onDelete(candidate)}
+          >
+            <Trash2 className="h-4 w-4" />
+            <span className="sr-only">Delete</span>
+          </Button>
+        </div>
+      </div>
+    );
+  }
+);
+CandidateCard.displayName = 'CandidateCard';
+
+const BREADCRUMB_ITEMS = [
+  { title: 'Dashboard', link: '/admin' },
+  { title: 'Candidates Management', link: '/admin/candidates' }
+];
+
 export default function CandidatesManagementPage() {
   const [editingCandidate, setEditingCandidate] = useState<Candidate | null>(
     null
@@ -52,7 +207,7 @@ export default function CandidatesManagementPage() {
     votes: 0
   });
 
-  const resetForm = () => {
+  const resetForm = useCallback(() => {
     setNewCandidate({
       id: Date.now(),
       name: '',
@@ -62,18 +217,9 @@ export default function CandidatesManagementPage() {
       votes: 0
     });
     setSelectedFile(null);
-  };
-
-  const breadcrumbItems = [
-    { title: 'Dashboard', link: '/admin' },
-    { title: 'Candidates Management', link: '/admin/candidates' }
-  ];
-
-  useEffect(() => {
-    fetchCandidates();
   }, []);
 
-  const fetchCandidates = async () => {
+  const fetchCandidates = useCallback(async () => {
     setIsLoading(true);
     try {
       const res = await fetch('/api/candidates');
@@ -84,9 +230,13 @@ export default function CandidatesManagementPage() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
 
-  const handleSaveCandidate = async () => {
+  useEffect(() => {
+    fetchCandidates();
+  }, [fetchCandidates]);
+
+  const handleSaveCandidate = useCallback(async () => {
     if (
       !editingCandidate?.name ||
       !editingCandidate?.party ||
@@ -139,17 +289,20 @@ export default function CandidatesManagementPage() {
         variant: 'destructive'
       });
     }
-  };
+  }, [editingCandidate, selectedFile, fetchCandidates]);
 
-  const handleDeleteCandidate = async (id: number) => {
-    const res = await fetch(`/api/candidates/${id}`, { method: 'DELETE' });
-    if (res.ok) {
-      toast({ title: 'Candidate Deleted' });
-      fetchCandidates();
-    }
-  };
+  const handleDeleteCandidate = useCallback(
+    async (id: number) => {
+      const res = await fetch(`/api/candidates/${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        toast({ title: 'Candidate Deleted' });
+        fetchCandidates();
+      }
+    },
+    [fetchCandidates]
+  );
 
-  const handleAddCandidate = async () => {
+  const handleAddCandidate = useCallback(async () => {
     if (!newCandidate.name || !newCandidate.party || !newCandidate.bio) {
       toast({
         title: 'Validation Error',
@@ -201,77 +354,22 @@ export default function CandidatesManagementPage() {
         variant: 'destructive'
       });
     }
-  };
+  }, [newCandidate, selectedFile, fetchCandidates, resetForm]);
 
-  // ─── Shared Dialog Form Fields ───────────────────────────────────────────────
-  const CandidateFormFields = ({
-    data,
-    onChange,
-    onFileChange
-  }: {
-    data: Candidate;
-    onChange: (updated: Candidate) => void;
-    onFileChange: (file: File) => void;
-  }) => (
-    <div className="grid gap-4 py-2">
-      <div className="space-y-2">
-        <Label className="text-foreground/80">
-          Candidate Name <span className="text-red-500">*</span>
-        </Label>
-        <Input
-          placeholder="e.g. Budi Santoso"
-          value={data.name}
-          onChange={(e) => onChange({ ...data, name: e.target.value })}
-          className="border-white/10 bg-background/50 transition-all focus:border-primary focus:ring-primary/50"
-        />
-      </div>
-      <div className="space-y-2">
-        <Label className="text-foreground/80">
-          Party / Affiliation <span className="text-red-500">*</span>
-        </Label>
-        <Input
-          placeholder="e.g. Partai Maju"
-          value={data.party}
-          onChange={(e) => onChange({ ...data, party: e.target.value })}
-          className="border-white/10 bg-background/50 transition-all focus:border-primary focus:ring-primary/50"
-        />
-      </div>
-      <div className="space-y-2">
-        <Label className="text-foreground/80">
-          Profile Photo <span className="text-red-500">*</span>
-        </Label>
-        <Input
-          type="file"
-          accept=".jpg, .jpeg, .png"
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) {
-              onFileChange(file);
-              onChange({ ...data, image: e.target.value });
-            }
-          }}
-          className="border-white/10 bg-background/50 transition-all file:mr-4 file:rounded-md file:border-0 file:bg-primary/20 file:px-2 file:text-primary file:hover:bg-primary/30 focus:border-primary focus:ring-primary/50"
-        />
-      </div>
-      <div className="space-y-2">
-        <Label className="text-foreground/80">
-          Bio / Description <span className="text-red-500">*</span>
-        </Label>
-        <Textarea
-          placeholder="Short candidate description..."
-          value={data.bio}
-          onChange={(e) => onChange({ ...data, bio: e.target.value })}
-          rows={3}
-          className="border-white/10 bg-background/50 transition-all focus:border-primary focus:ring-primary/50"
-        />
-      </div>
-    </div>
-  );
+  const handleEditClick = useCallback((candidate: Candidate) => {
+    setEditingCandidate(candidate);
+    setIsEditDialogOpen(true);
+  }, []);
+
+  const handleDeleteClick = useCallback((candidate: Candidate) => {
+    setDeletingCandidate(candidate);
+    setIsDeleteDialogOpen(true);
+  }, []);
 
   return (
     <PageContainer scrollable={true}>
       <div className="space-y-6">
-        <Breadcrumbs items={breadcrumbItems} />
+        <Breadcrumbs items={BREADCRUMB_ITEMS} />
 
         {/* ── Header ─────────────────────────────────────────────────────── */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -323,80 +421,19 @@ export default function CandidatesManagementPage() {
             </div>
           ) : (
             candidates.map((candidate) => (
-              <div
+              <CandidateCard
                 key={candidate.id}
-                className="group relative flex flex-col items-center overflow-hidden rounded-2xl border border-border/20 bg-background/40 backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-[0_0_30px_rgba(var(--primary),0.15)]"
-              >
-                {/* Glow blob behind photo */}
-                <div className="pointer-events-none absolute left-1/2 top-4 h-24 w-24 -translate-x-1/2 rounded-full bg-primary/20 opacity-0 blur-2xl transition-opacity group-hover:opacity-60" />
-
-                {/* Top accent bar */}
-                <div className="h-1.5 w-full bg-gradient-to-r from-primary/60 via-cyan-400/60 to-blue-500/60" />
-
-                {/* Photo */}
-                <div className="relative mt-6 h-24 w-24 shrink-0 overflow-hidden rounded-full border-2 border-border/20 transition-all duration-300 group-hover:border-primary/50 group-hover:shadow-[0_0_16px_rgba(var(--primary),0.5)]">
-                  {candidate.image ? (
-                    <Image
-                      src={candidate.image}
-                      alt={candidate.name}
-                      fill
-                      className="object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center bg-primary/10">
-                      <UserRound className="h-10 w-10 text-primary/50" />
-                    </div>
-                  )}
-                </div>
-
-                {/* Info */}
-                <div className="w-full flex-1 px-4 pb-2 pt-3 text-center">
-                  <h3 className="truncate text-base font-bold text-foreground transition-colors group-hover:text-primary">
-                    {candidate.name}
-                  </h3>
-                  <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                    {candidate.party}
-                  </p>
-                  {candidate.bio && (
-                    <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-muted-foreground/70">
-                      {candidate.bio}
-                    </p>
-                  )}
-                </div>
-
-                {/* Action Buttons */}
-                <div className="mt-2 flex w-full gap-3 border-t border-border/10 p-3">
-                  <Button
-                    variant="outline"
-                    className="group/btn flex-1 border-primary/20 bg-primary/10 text-primary shadow-[0_0_10px_rgba(var(--primary),0.05)] transition-all hover:border-primary/40 hover:bg-primary/20"
-                    onClick={() => {
-                      setEditingCandidate(candidate);
-                      setIsEditDialogOpen(true);
-                    }}
-                  >
-                    <Pencil className="mr-2 h-4 w-4" />
-                    Manage
-                  </Button>
-                  <Button
-                    variant="outline"
-                    className="shrink-0 border-red-500/20 bg-red-500/5 text-red-500 shadow-[0_0_10px_rgba(239,68,68,0.05)] transition-all hover:border-red-500/50 hover:bg-red-500/20 hover:text-red-400"
-                    onClick={() => {
-                      setDeletingCandidate(candidate);
-                      setIsDeleteDialogOpen(true);
-                    }}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                    <span className="sr-only">Delete</span>
-                  </Button>
-                </div>
-              </div>
+                candidate={candidate}
+                onEdit={handleEditClick}
+                onDelete={handleDeleteClick}
+              />
             ))
           )}
         </div>
 
         {/* ── Add Dialog ──────────────────────────────────────────────────── */}
         <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
-          <DialogContent className="max-w-md border-white/10 bg-background/60 shadow-[0_0_40px_rgba(var(--primary),0.1)] backdrop-blur-2xl">
+          <DialogContent className="max-w-md border-white/10 bg-background/60 shadow-[0_0_40px_rgba(var(--primary),0.1)] backdrop-blur-md">
             <DialogHeader>
               <DialogTitle className="bg-gradient-to-r from-primary to-cyan-400 bg-clip-text text-xl font-bold text-transparent">
                 Add New Candidate
@@ -434,7 +471,7 @@ export default function CandidatesManagementPage() {
         {/* ── Edit Dialog ─────────────────────────────────────────────────── */}
         {editingCandidate && (
           <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-            <DialogContent className="max-w-md border-white/10 bg-background/60 shadow-[0_0_40px_rgba(var(--primary),0.1)] backdrop-blur-2xl">
+            <DialogContent className="max-w-md border-white/10 bg-background/60 shadow-[0_0_40px_rgba(var(--primary),0.1)] backdrop-blur-md">
               <DialogHeader>
                 <DialogTitle className="bg-gradient-to-r from-primary to-cyan-400 bg-clip-text text-xl font-bold text-transparent">
                   Edit Candidate
@@ -482,7 +519,7 @@ export default function CandidatesManagementPage() {
             if (!open) setDeletingCandidate(null);
           }}
         >
-          <DialogContent className="max-w-md border-red-500/30 bg-background/60 shadow-[0_0_40px_rgba(239,68,68,0.15)] backdrop-blur-2xl">
+          <DialogContent className="max-w-md border-red-500/30 bg-background/60 shadow-[0_0_40px_rgba(239,68,68,0.15)] backdrop-blur-md">
             <DialogHeader>
               <DialogTitle className="text-xl font-bold text-red-500 drop-shadow-[0_0_8px_rgba(239,68,68,0.5)]">
                 Confirm Delete

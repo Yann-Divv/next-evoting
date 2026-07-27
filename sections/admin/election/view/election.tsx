@@ -47,6 +47,12 @@ import { Breadcrumbs } from '@/components/breadcrumbs';
 
 const FormSchema = z.object({
   isElectionActive: z.boolean(),
+  contractAddress: z
+    .string()
+    .min(42, 'Invalid contract address')
+    .max(42, 'Invalid contract address')
+    .optional()
+    .or(z.literal('')),
   schedule: z
     .object({
       from: z.date({ required_error: 'Start date is required' }),
@@ -85,6 +91,7 @@ export default function ElectionManagementPage({
   const [electionName, setElectionName] = useState<string>('');
   const [initialSchedule, setInitialSchedule] = useState({
     isElectionActive: false,
+    contractAddress: '',
     schedule: {
       from: new Date(),
       to: new Date(new Date().setDate(new Date().getDate() + 7))
@@ -131,6 +138,7 @@ export default function ElectionManagementPage({
           if (data?.schedule?.from && data?.schedule?.to) {
             const nextValues = {
               isElectionActive: Boolean(data.isElectionActive),
+              contractAddress: data.contractAddress || '',
               schedule: {
                 from: new Date(data.schedule.from),
                 to: new Date(data.schedule.to)
@@ -180,6 +188,7 @@ export default function ElectionManagementPage({
           id: electionId,
           isElectionActive: true,
           candidateIds: selectedIds,
+          contractAddress: data.contractAddress,
           schedule: {
             from: data.schedule.from.toISOString(),
             to: data.schedule.to.toISOString()
@@ -519,9 +528,38 @@ export default function ElectionManagementPage({
                     Set Election Schedule
                   </h2>
                   <p className="mt-0.5 text-sm text-muted-foreground">
-                    Configure the start and end times for this election.
+                    Configure the contract address and schedule for this
+                    election.
                   </p>
                 </div>
+
+                <FormField
+                  control={form.control}
+                  name="contractAddress"
+                  render={({ field }) => (
+                    <FormItem className="rounded-xl border border-border/20 bg-background/30 p-4">
+                      <FormLabel className="mb-1 flex items-center gap-2 text-base font-semibold text-foreground">
+                        <Rocket className="h-4 w-4 text-primary" />
+                        Smart Contract Address
+                      </FormLabel>
+                      <FormDescription className="mb-3 text-xs text-muted-foreground">
+                        The Ethereum address of the deployed smart contract for
+                        this election.
+                      </FormDescription>
+                      <FormControl>
+                        <div className="relative">
+                          <Rocket className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                          <input
+                            {...field}
+                            placeholder="0x..."
+                            className="flex h-10 w-full rounded-md border border-white/10 bg-background/50 px-9 py-2 text-sm transition-all focus:border-primary focus:ring-primary/50"
+                          />
+                        </div>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
                 <FormField
                   control={form.control}
@@ -613,6 +651,17 @@ export default function ElectionManagementPage({
             </AlertDialogHeader>
 
             <div className="space-y-4 py-2">
+              {/* Contract Summary */}
+              <div className="space-y-2 rounded-xl border border-border/20 bg-background/30 p-4">
+                <h3 className="flex items-center gap-2 text-sm font-semibold">
+                  <Rocket className="h-4 w-4 text-primary" />
+                  Contract Address
+                </h3>
+                <p className="break-all font-mono text-xs text-muted-foreground">
+                  {form.getValues('contractAddress') ||
+                    'Using default contract'}
+                </p>
+              </div>
               {/* Candidates Summary */}
               <div className="space-y-2 rounded-xl border border-border/20 bg-background/30 p-4">
                 <h3 className="flex items-center gap-2 text-sm font-semibold">

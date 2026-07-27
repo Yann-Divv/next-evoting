@@ -19,6 +19,7 @@ export async function GET(req: NextRequest) {
     name: setting?.name ?? null,
     isElectionActive: setting?.isElectionActive ?? false,
     candidateIds: setting?.candidateIds ?? [],
+    contractAddress: setting?.contractAddress ?? null,
     schedule: {
       from: setting?.scheduleFrom ?? null,
       to: setting?.scheduleTo ?? null
@@ -31,6 +32,10 @@ export async function POST(req: NextRequest) {
   const idFromQuery = req.nextUrl.searchParams.get('id');
   const id = String(body?.id || idFromQuery || 'singleton');
   const name = typeof body?.name === 'string' ? body.name : undefined;
+  const contractAddress =
+    typeof body?.contractAddress === 'string'
+      ? body.contractAddress
+      : undefined;
   const candidateIds = Array.isArray(body?.candidateIds)
     ? body.candidateIds
         .map((v: any) => Number(v))
@@ -50,11 +55,14 @@ export async function POST(req: NextRequest) {
         isElectionActive,
         scheduleFrom: from,
         scheduleTo: to,
-        candidateIds: candidateIds ?? []
+        candidateIds: candidateIds ?? [],
+        contractAddress:
+          contractAddress ?? process.env.NEXT_PUBLIC_CONTRACT_ADDRESS
       },
       update: {
         ...(name ? { name } : {}),
         ...(candidateIds ? { candidateIds } : {}),
+        ...(contractAddress ? { contractAddress } : {}),
         isElectionActive,
         scheduleFrom: from,
         scheduleTo: to
@@ -75,6 +83,7 @@ export async function POST(req: NextRequest) {
     name: setting.name,
     isElectionActive: setting.isElectionActive,
     candidateIds: setting.candidateIds,
+    contractAddress: setting.contractAddress,
     schedule: {
       from: setting.scheduleFrom,
       to: setting.scheduleTo

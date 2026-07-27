@@ -207,10 +207,10 @@ export default function ResultsViewPage() {
                     <h2 className="text-2xl font-bold">Top Candidates</h2>
                   </div>
                   <br></br>
-                  <div className="grid grid-cols-1 items-end gap-6 md:grid-cols-3">
+                  <div className="flex flex-col items-center justify-center gap-6 md:flex-row md:items-end">
                     {/* 2nd Place */}
                     {podiumOrder[0] && (
-                      <Card className="group border-t-4 border-x-border/20 border-b-border/20 border-t-slate-300 bg-background/40 backdrop-blur-xl transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_0_20px_rgba(203,213,225,0.2)]">
+                      <Card className="group w-full max-w-[350px] border-t-4 border-x-border/20 border-b-border/20 border-t-slate-300 bg-background/40 backdrop-blur-xl transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_0_20px_rgba(203,213,225,0.2)]">
                         <CardHeader className="pb-2 text-center">
                           <span className="mb-2 text-4xl drop-shadow-[0_0_10px_rgba(203,213,225,0.8)]">
                             🥈
@@ -220,7 +220,7 @@ export default function ResultsViewPage() {
                           </CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4 text-center">
-                          <div className="relative mx-auto h-24 w-24 overflow-hidden rounded-full border-4 border-slate-300 shadow-[0_0_15px_rgba(203,213,225,0.3)]">
+                          <div className="relative mx-auto h-24 w-24 overflow-hidden rounded-2xl border-4 border-slate-300 shadow-[0_0_15px_rgba(203,213,225,0.3)]">
                             <Image
                               src={podiumOrder[0].image}
                               alt={podiumOrder[0].name}
@@ -251,7 +251,7 @@ export default function ResultsViewPage() {
 
                     {/* 1st Place */}
                     {podiumOrder[1] && (
-                      <Card className="group relative z-10 border-t-4 border-x-border/20 border-b-border/20 border-t-yellow-400 bg-background/40 shadow-[0_0_15px_rgba(250,204,21,0.1)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_0_30px_rgba(250,204,21,0.3)] md:scale-105">
+                      <Card className="group relative z-10 w-full max-w-[350px] border-t-4 border-x-border/20 border-b-border/20 border-t-yellow-400 bg-background/40 shadow-[0_0_15px_rgba(250,204,21,0.1)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_0_30px_rgba(250,204,21,0.3)] md:scale-105">
                         <CardHeader className="pb-2 text-center">
                           <span className="mb-2 text-5xl drop-shadow-[0_0_15px_rgba(250,204,21,0.8)]">
                             🥇
@@ -261,7 +261,7 @@ export default function ResultsViewPage() {
                           </CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4 text-center">
-                          <div className="relative mx-auto h-32 w-32 overflow-hidden rounded-full border-4 border-yellow-400 shadow-[0_0_20px_rgba(250,204,21,0.4)]">
+                          <div className="relative mx-auto h-32 w-32 overflow-hidden rounded-2xl border-4 border-yellow-400 shadow-[0_0_20px_rgba(250,204,21,0.4)]">
                             <Image
                               src={podiumOrder[1].image}
                               alt={podiumOrder[1].name}
@@ -292,7 +292,7 @@ export default function ResultsViewPage() {
 
                     {/* 3rd Place */}
                     {podiumOrder[2] && (
-                      <Card className="group border-t-4 border-x-border/20 border-b-border/20 border-t-amber-500 bg-background/40 backdrop-blur-xl transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_0_20px_rgba(245,158,11,0.2)]">
+                      <Card className="group w-full max-w-[350px] border-t-4 border-x-border/20 border-b-border/20 border-t-amber-500 bg-background/40 backdrop-blur-xl transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_0_20px_rgba(245,158,11,0.2)]">
                         <CardHeader className="pb-2 text-center">
                           <span className="mb-2 text-4xl drop-shadow-[0_0_10px_rgba(245,158,11,0.8)]">
                             🥉
@@ -302,7 +302,7 @@ export default function ResultsViewPage() {
                           </CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4 text-center">
-                          <div className="relative mx-auto h-24 w-24 overflow-hidden rounded-full border-4 border-amber-500 shadow-[0_0_15px_rgba(245,158,11,0.3)]">
+                          <div className="relative mx-auto h-24 w-24 overflow-hidden rounded-2xl border-4 border-amber-500 shadow-[0_0_15px_rgba(245,158,11,0.3)]">
                             <Image
                               src={podiumOrder[2].image}
                               alt={podiumOrder[2].name}

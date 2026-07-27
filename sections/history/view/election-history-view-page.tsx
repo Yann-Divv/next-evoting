@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
@@ -13,21 +13,10 @@ import {
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import {
-  BarChart,
-  Calendar,
-  Crown,
-  HelpCircle,
-  Home,
-  Settings,
-  Trophy,
-  Users,
-  Vote
-} from 'lucide-react';
+import { Calendar, Crown, Trophy, Vote, Search } from 'lucide-react';
 import PageContainer from '@/components/layout/page-container';
-import { ethers } from "ethers";
-import contractJson from "../../../contracts/Voting.json";
-import { vote } from '@/lib/actions/vote';
+import { ethers } from 'ethers';
+import contractJson from '../../../contracts/Voting.json';
 
 type Candidate = {
   id: number;
@@ -39,6 +28,7 @@ type Candidate = {
 };
 
 type ElectionResult = {
+  id: string;
   year: number;
   title: string;
   contractAddress: string;
@@ -48,141 +38,6 @@ type ElectionResult = {
   turnout: number;
   isLoading: boolean;
 };
-
-// Election configurations with contract addresses
-const electionConfigs = [
-  {
-    year: 2025,
-    title: '2025 General Himatif Election',
-    contractAddress: process.env.NEXT_PUBLIC_CONTRACT_ADDRESS || '', // Current election
-    candidates: [
-      {
-        id: 1,
-        name: 'Rizky Pratama',
-        party: 'Bidang Keilmuan dan Penelitian',
-        image: 'https://avatar.iran.liara.run/public/5',
-        bio: 'Rizky Pratama adalah mahasiswa Informatika yang aktif dalam penelitian kecerdasan buatan dan pengembangan teknologi terbaru.',
-        votes: 0
-      },
-      {
-        id: 2,
-        name: 'Siti Nurhaliza',
-        party: 'Bidang Kemahasiswaan',
-        image: 'https://avatar.iran.liara.run/public/98',
-        bio: 'Siti Nurhaliza adalah mahasiswa Informatika yang peduli pada pengembangan soft skill dan kesejahteraan mahasiswa di kampus.',
-        votes: 0
-      },
-      {
-        id: 3,
-        name: 'Andi Wijaya',
-        party: 'Bidang Minat dan Bakat',
-        image: 'https://avatar.iran.liara.run/public/9',
-        bio: 'Andi Wijaya adalah mahasiswa Informatika yang aktif dalam komunitas programming dan hobi mengembangkan game serta aplikasi mobile.',
-        votes: 0
-      }
-    ]
-  },
-  {
-    year: 2024,
-    title: '2024 General Himatif Election',
-    contractAddress: process.env.NEXT_PUBLIC_CONTRACT_ADDRESS_LOCAL || '',
-    candidates: [
-      {
-        id: 1,
-        name: 'Budi Santoso',
-        party: 'Bidang Keilmuan dan Penelitian',
-        image: 'https://avatar.iran.liara.run/public/11',
-        bio: 'Budi Santoso adalah mahasiswa Informatika yang berfokus pada pengembangan perangkat lunak open source dan riset teknologi cloud.',
-        votes: 0
-      },
-      {
-        id: 2,
-        name: 'Dewi Lestari',
-        party: 'Bidang Kaderisasi',
-        image: 'https://avatar.iran.liara.run/public/97',
-        bio: 'Dewi Lestari aktif dalam organisasi kemahasiswaan dan memiliki minat besar pada pengembangan kepemimpinan serta kegiatan sosial kampus.',
-        votes: 0
-      },
-      {
-        id: 3,
-        name: 'Agus Wijaya',
-        party: 'Bidang Minat dan Bakat',
-        image: 'https://avatar.iran.liara.run/public/33',
-        bio: 'Agus Wijaya adalah mahasiswa yang gemar berkompetisi dalam lomba programming dan aktif membina komunitas teknologi di kampus.',
-        votes: 0
-      }
-    ]
-  },
-  {
-    year: 2023,
-    title: '2023 General Himatif Election',
-    contractAddress: process.env.NEXT_PUBLIC_CONTRACT_ADDRESS || '', // Replace with actual address
-    candidates: [
-      {
-        id: 1,
-        name: 'Ahmad Fauzi',
-        party: 'Bidang Keilmuan dan Penelitian',
-        image: 'https://avatar.iran.liara.run/public/21',
-        bio: 'Ahmad Fauzi adalah mahasiswa Informatika yang aktif dalam pengembangan perangkat lunak dan penelitian teknologi blockchain.',
-        votes: 0
-      },
-      {
-        id: 2,
-        name: 'Putri Maharani',
-        party: 'Bidang Sosial dan Masyarakat',
-        image: 'https://avatar.iran.liara.run/public/88',
-        bio: 'Putri Maharani adalah mahasiswa Informatika yang berfokus pada kegiatan sosial dan pengembangan kepemimpinan mahasiswa.',
-        votes: 0
-      }
-    ]
-  },
-  {
-    year: 2022,
-    title: '2022 General Himatif Election',
-    contractAddress: process.env.NEXT_PUBLIC_CONTRACT_ADDRESS || '', // Replace with actual address
-    candidates: [
-      {
-        id: 1,
-        name: 'Budi Santoso',
-        party: 'Bidang Keilmuan dan Penelitian',
-        image: 'https://avatar.iran.liara.run/public/11',
-        bio: 'Budi Santoso adalah mahasiswa Informatika yang berfokus pada pengembangan perangkat lunak open source dan riset teknologi cloud.',
-        votes: 0
-      },
-      {
-        id: 3,
-        name: 'Agus Wijaya',
-        party: 'Bidang Minat dan Bakat',
-        image: 'https://avatar.iran.liara.run/public/33',
-        bio: 'Agus Wijaya adalah mahasiswa yang gemar berkompetisi dalam lomba programming dan aktif membina komunitas teknologi di kampus.',
-        votes: 0
-      }
-    ]
-  },
-  {
-    year: 2021,
-    title: '2021 General Himatif Election',
-    contractAddress: process.env.NEXT_PUBLIC_CONTRACT_ADDRESS || '', // Replace with actual address
-    candidates: [
-      {
-        id: 2,
-        name: 'Agus Wijaya',
-        party: 'Bidang Minat dan Bakat',
-        image: 'https://avatar.iran.liara.run/public/33',
-        bio: 'Agus Wijaya adalah mahasiswa yang gemar berkompetisi dalam lomba programming dan aktif membina komunitas teknologi di kampus.',
-        votes: 0
-      },
-      {
-        id: 3,
-        name: 'Ahmad Fauzi',
-        party: 'Bidang Keilmuan dan Penelitian',
-        image: 'https://avatar.iran.liara.run/public/21',
-        bio: 'Ahmad Fauzi adalah mahasiswa Informatika yang aktif dalam pengembangan perangkat lunak dan penelitian teknologi blockchain.',
-        votes: 0
-      }
-    ]
-  }
-];
 
 const getPartyColor = (party: string) => {
   switch (party) {
@@ -201,47 +56,38 @@ const getPartyColor = (party: string) => {
   }
 };
 
-// Function to get registered voters count from API
 const getRegisteredVotersCount = async (): Promise<number> => {
   try {
     const response = await fetch('/api/dashboard/voters');
-    if (!response.ok) {
-      throw new Error('Failed to fetch voters count');
-    }
+    if (!response.ok) throw new Error('Failed to fetch voters count');
     const data = await response.json();
     return data.count || 0;
   } catch (error) {
     console.error('Error fetching registered voters:', error);
-    return 1000; // fallback to default value
-  }
-};
-
-// Function to get votes for a candidate from a specific contract
-const getVotesForCandidateFromContract = async (candidateId: number, contractAddress: string): Promise<number> => {
-  if (!window.ethereum || !contractAddress) return 0;
-  
-  try {
-    const provider = new ethers.BrowserProvider(window.ethereum);
-    const contract = new ethers.Contract(contractAddress, contractJson.abi, provider);
-    const votes: bigint = await contract.getVotes(candidateId);
-    return Number(votes);
-  } catch (error) {
-    console.error(`Error fetching votes for candidate ${candidateId} from contract ${contractAddress}:`, error);
     return 0;
   }
 };
 
-// Function to get total votes from a specific contract
-const getTotalVotesFromContract = async (contractAddress: string): Promise<number> => {
-  if (!window.ethereum || !contractAddress) return 0;
-  
+const getVotesForCandidateFromContract = async (
+  candidateId: number,
+  contractAddress: string
+): Promise<number> => {
+  if (typeof window === 'undefined' || !window.ethereum || !contractAddress)
+    return 0;
   try {
     const provider = new ethers.BrowserProvider(window.ethereum);
-    const contract = new ethers.Contract(contractAddress, contractJson.abi, provider);
-    const totalVotes: bigint = await contract.getTotalVotesCast();
-    return Number(totalVotes);
+    const contract = new ethers.Contract(
+      contractAddress,
+      contractJson.abi,
+      provider
+    );
+    const votes: bigint = await contract.getVotes(candidateId);
+    return Number(votes);
   } catch (error) {
-    console.error(`Error fetching total votes from contract ${contractAddress}:`, error);
+    console.error(
+      `Error fetching votes for candidate ${candidateId} from contract ${contractAddress}:`,
+      error
+    );
     return 0;
   }
 };
@@ -250,222 +96,262 @@ export default function ElectionHistory() {
   const [electionHistory, setElectionHistory] = useState<ElectionResult[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Fetch data for all elections
-  useEffect(() => {
-    const fetchAllElectionData = async () => {
-      setIsLoading(true);
-      
-      try {
-        // Fetch registered voters count once for all elections
-        const registeredVoters = await getRegisteredVotersCount();
-        
-        const updatedElections = await Promise.all(
-          electionConfigs.map(async (config) => {
-            // Skip if no contract address
-            if (!config.contractAddress) {
-              return {
-                ...config,
-                candidates: config.candidates,
-                winner: null,
-                totalVotes: 0,
-                turnout: 0,
-                isLoading: false
-              };
-            }
+  const fetchAllElectionData = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const [votersRes, candidatesRes, historyRes] = await Promise.all([
+        getRegisteredVotersCount(),
+        fetch('/api/candidates').then((res) => res.json()),
+        fetch('/api/election/history').then((res) => res.json())
+      ]);
 
-            // Fetch votes for each candidate
-            const candidatesWithVotes = await Promise.all(
-              config.candidates.map(async (candidate) => {
-                const votes = await getVotesForCandidateFromContract(candidate.id, config.contractAddress);
-                return { ...candidate, votes };
-              })
-            );
+      const registeredVoters = votersRes;
+      const allCandidates = candidatesRes as Candidate[];
+      const electionMetadata = historyRes as any[];
 
-            // Calculate total votes
-            const totalVotes = candidatesWithVotes.reduce((sum, candidate) => sum + candidate.votes, 0);
+      const updatedElections = await Promise.all(
+        electionMetadata.map(async (meta) => {
+          const electionCandidates = allCandidates.filter((c) =>
+            meta.candidateIds.includes(c.id)
+          );
 
-            // Find winner (candidate with most votes)
-            const winner = candidatesWithVotes.reduce((prev, current) => 
-              (current.votes > prev.votes) ? current : prev
-            );
-
-            // Calculate turnout using actual registered voters from API
-            const turnout = registeredVoters > 0 ? (totalVotes / registeredVoters) * 100 : 0;
-
+          if (!meta.contractAddress || electionCandidates.length === 0) {
             return {
-              ...config,
-              candidates: candidatesWithVotes,
-              winner: totalVotes > 0 ? winner : null,
-              totalVotes,
-              turnout: Math.round(turnout * 10) / 10, // Round to 1 decimal
+              id: meta.id,
+              year: meta.year,
+              title: meta.name,
+              contractAddress: meta.contractAddress || '',
+              candidates: electionCandidates.map((c) => ({ ...c, votes: 0 })),
+              winner: null,
+              totalVotes: 0,
+              turnout: 0,
               isLoading: false
             };
-          })
-        );
+          }
 
-        setElectionHistory(updatedElections);
-      } catch (error) {
-        console.error('Error fetching election data:', error);
-        // Set elections with default data if error occurs
-        const defaultElections = electionConfigs.map(config => ({
-          ...config,
-          candidates: config.candidates,
-          winner: null,
-          totalVotes: 0,
-          turnout: 0,
-          isLoading: false
-        }));
-        setElectionHistory(defaultElections);
-      } finally {
-        setIsLoading(false);
-      }
-    };
+          const candidatesWithVotes = await Promise.all(
+            electionCandidates.map(async (candidate) => {
+              const votes = await getVotesForCandidateFromContract(
+                candidate.id,
+                meta.contractAddress
+              );
+              return { ...candidate, votes };
+            })
+          );
 
-    fetchAllElectionData();
+          const totalVotes = candidatesWithVotes.reduce(
+            (sum, candidate) => sum + candidate.votes,
+            0
+          );
+          const winner = candidatesWithVotes.reduce(
+            (prev, current) => (current.votes > prev.votes ? current : prev),
+            candidatesWithVotes[0]
+          );
+
+          const turnout =
+            registeredVoters > 0 ? (totalVotes / registeredVoters) * 100 : 0;
+
+          return {
+            id: meta.id,
+            year: meta.year,
+            title: meta.name,
+            contractAddress: meta.contractAddress,
+            candidates: candidatesWithVotes,
+            winner: totalVotes > 0 ? winner : null,
+            totalVotes,
+            turnout: Math.round(turnout * 10) / 10,
+            isLoading: false
+          };
+        })
+      );
+
+      setElectionHistory(updatedElections);
+    } catch (error) {
+      console.error('Error fetching election data:', error);
+    } finally {
+      setIsLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    fetchAllElectionData();
+  }, [fetchAllElectionData]);
+
   return (
     <PageContainer scrollable={true}>
-      <main className="flex-1 overflow-auto p-8">
+      <main className="flex-1 overflow-auto p-4 sm:p-8">
         <div className="mx-auto max-w-6xl">
-          {/* Header */}
-          <Card className="mb-8">
+          <Card className="mb-8 border-white/10 bg-background/60 shadow-[0_0_40px_rgba(var(--primary),0.05)] backdrop-blur-md">
             <CardHeader>
-              <CardTitle className="text-center text-2xl font-bold">
+              <CardTitle className="bg-gradient-to-r from-primary to-blue-400 bg-clip-text text-center text-3xl font-extrabold text-transparent drop-shadow-sm">
                 Election History
               </CardTitle>
               <CardDescription className="text-center">
-                View the history of past elections, winners, and results
+                Real-time blockchain verified results from past elections
               </CardDescription>
             </CardHeader>
           </Card>
 
-          {/* Election Results */}
           <div className="space-y-6">
             {isLoading ? (
-              // Loading skeletons
               Array.from({ length: 3 }).map((_, index) => (
-                <Card key={index} className="overflow-hidden">
-                  <CardHeader className="border-b bg-gradient-to-r from-amber-50 to-yellow-50 dark:from-amber-900/20 dark:to-yellow-900/20 dark:border-gray-700">
+                <Card key={index} className="overflow-hidden border-white/10">
+                  <CardHeader className="border-b border-white/5 bg-primary/5">
                     <div className="flex items-center justify-between">
                       <div className="space-y-2">
-                        <Skeleton className="h-6 w-48" />
-                        <Skeleton className="h-4 w-24" />
+                        <Skeleton className="h-6 w-48 bg-primary/10" />
+                        <Skeleton className="h-4 w-24 bg-primary/10" />
                       </div>
-                      <Skeleton className="h-8 w-8 rounded" />
+                      <Skeleton className="h-8 w-8 rounded bg-primary/10" />
                     </div>
                   </CardHeader>
                   <CardContent className="p-6">
                     <div className="grid gap-6 md:grid-cols-3">
                       <div className="flex justify-center md:justify-start">
-                        <div className="text-center">
-                          <Skeleton className="mx-auto mb-3 h-[150px] w-[150px] rounded-full" />
-                          <Skeleton className="h-6 w-24" />
-                        </div>
+                        <Skeleton className="h-[150px] w-[150px] rounded-full bg-primary/10" />
                       </div>
                       <div className="space-y-4 md:col-span-2">
-                        <div>
-                          <Skeleton className="mb-1 h-8 w-48" />
-                          <Skeleton className="h-4 w-32" />
-                        </div>
+                        <Skeleton className="h-8 w-64 bg-primary/10" />
                         <div className="grid grid-cols-2 gap-4">
-                          <Skeleton className="h-20 w-full rounded-lg" />
-                          <Skeleton className="h-20 w-full rounded-lg" />
+                          <Skeleton className="h-20 w-full rounded-lg bg-primary/10" />
+                          <Skeleton className="h-20 w-full rounded-lg bg-primary/10" />
                         </div>
                       </div>
                     </div>
                   </CardContent>
                 </Card>
               ))
+            ) : electionHistory.length === 0 ? (
+              <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/40 bg-background/20 py-20 text-center backdrop-blur-sm">
+                <Search className="mb-4 h-16 w-16 text-muted-foreground/20" />
+                <h3 className="text-xl font-bold text-foreground/70">
+                  No History Available
+                </h3>
+                <p className="max-w-xs text-muted-foreground">
+                  There are no archived elections recorded in the system yet.
+                </p>
+              </div>
             ) : (
-              electionHistory.map((election, index) => (
-                <Card key={election.year} className="overflow-hidden">
-                  <CardHeader className="border-b bg-gradient-to-r from-amber-50 to-yellow-50 dark:from-amber-900/20 dark:to-yellow-900/20 dark:border-gray-700">
+              electionHistory.map((election) => (
+                <Card
+                  key={election.id}
+                  className="group overflow-hidden border-white/10 transition-all duration-300 hover:border-primary/30 hover:shadow-[0_0_30px_rgba(var(--primary),0.1)]"
+                >
+                  <CardHeader className="border-b border-white/5 bg-gradient-to-r from-primary/10 to-transparent">
                     <div className="flex items-center justify-between">
                       <div>
-                        <CardTitle className="flex items-center text-gray-900 dark:text-gray-100">
-                          <Trophy className="mr-2 h-5 w-5 text-amber-600 dark:text-amber-400" />
+                        <CardTitle className="flex items-center text-xl font-bold text-foreground">
+                          <Trophy className="mr-2 h-5 w-5 text-primary" />
                           {election.title}
                         </CardTitle>
-                        <CardDescription className="mt-1 flex items-center text-gray-600 dark:text-gray-400">
+                        <CardDescription className="mt-1 flex items-center text-muted-foreground">
                           <Calendar className="mr-1 h-4 w-4" />
                           {election.year}
                         </CardDescription>
                       </div>
-                      <Crown className="h-8 w-8 text-amber-500 dark:text-amber-400" />
+                      <Crown className="h-8 w-8 text-primary/40 transition-colors group-hover:text-primary" />
                     </div>
                   </CardHeader>
                   <CardContent className="p-6">
                     {election.winner ? (
                       <div className="grid gap-6 md:grid-cols-3">
-                        {/* Winner Photo */}
                         <div className="flex justify-center md:justify-start">
                           <div className="text-center">
-                            <Image
-                              src={election.winner.image || '/placeholder.svg'}
-                              alt={election.winner.name}
-                              width={150}
-                              height={150}
-                              className="mx-auto mb-3 rounded-full border-4 border-amber-200 dark:border-amber-600"
-                            />
+                            <div className="relative mb-3 h-[150px] w-[150px] overflow-hidden rounded-full border-4 border-primary/20 transition-all group-hover:border-primary/50 group-hover:shadow-[0_0_20px_rgba(var(--primary),0.3)]">
+                              <Image
+                                src={
+                                  election.winner.image || '/placeholder.svg'
+                                }
+                                alt={election.winner.name}
+                                fill
+                                className="object-cover"
+                              />
+                            </div>
                             <Badge
                               className={`${getPartyColor(
                                 election.winner.party
-                              )} border`}
+                              )} border font-medium`}
                             >
                               {election.winner.party}
                             </Badge>
                           </div>
                         </div>
 
-                        {/* Winner Details */}
                         <div className="space-y-4 md:col-span-2">
                           <div>
-                            <h3 className="mb-1 text-2xl font-bold text-gray-900 dark:text-gray-100">
+                            <h3 className="mb-1 text-2xl font-extrabold text-foreground transition-colors group-hover:text-primary">
                               {election.winner.name}
                             </h3>
-                            <p className="text-gray-600 dark:text-gray-400">
-                              Winner - {election.winner.party}
+                            <p className="text-sm font-medium uppercase tracking-wider text-muted-foreground">
+                              Elected Winner
                             </p>
                           </div>
 
-                          <div className="grid grid-cols-2 gap-4">
-                            <div className="rounded-lg bg-gray-50 dark:bg-gray-800 p-3">
-                              <p className="text-sm text-gray-500 dark:text-gray-400">
+                          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <div className="rounded-xl border border-white/5 bg-background/40 p-4 transition-colors group-hover:bg-primary/5">
+                              <p className="text-xs font-semibold uppercase text-muted-foreground">
                                 Votes Received
                               </p>
-                              <p className="text-xl font-bold text-gray-900 dark:text-gray-100">
+                              <p className="mt-1 text-2xl font-black text-foreground">
                                 {election.winner.votes.toLocaleString()}
                               </p>
-                              <p className="text-sm text-gray-600 dark:text-gray-300">
-                                {election.totalVotes > 0 
-                                  ? ((election.winner.votes / election.totalVotes) * 100).toFixed(1)
-                                  : '0.0'
-                                }% of total votes
+                              <div className="mt-2 h-1.5 w-full rounded-full bg-primary/10">
+                                <div
+                                  className="h-full rounded-full bg-primary shadow-[0_0_8px_rgba(var(--primary),0.6)]"
+                                  style={{
+                                    width: `${
+                                      election.totalVotes > 0
+                                        ? (election.winner.votes /
+                                            election.totalVotes) *
+                                          100
+                                        : 0
+                                    }%`
+                                  }}
+                                />
+                              </div>
+                              <p className="mt-2 text-xs text-muted-foreground">
+                                {election.totalVotes > 0
+                                  ? (
+                                      (election.winner.votes /
+                                        election.totalVotes) *
+                                      100
+                                    ).toFixed(1)
+                                  : '0.0'}
+                                % of total votes
                               </p>
                             </div>
 
-                            <div className="rounded-lg bg-gray-50 dark:bg-gray-800 p-3">
-                              <p className="text-sm text-gray-500 dark:text-gray-400">
-                                Election Stats
+                            <div className="rounded-xl border border-white/5 bg-background/40 p-4 transition-colors group-hover:bg-primary/5">
+                              <p className="text-xs font-semibold uppercase text-muted-foreground">
+                                Election Turnout
                               </p>
-                              <p className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-                                {election.totalVotes.toLocaleString()} total votes
+                              <p className="mt-1 text-2xl font-black text-foreground">
+                                {election.turnout}%
                               </p>
-                              <p className="text-sm text-gray-600 dark:text-gray-300">
-                                {election.turnout}% turnout
+                              <p className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
+                                <Vote className="h-3 w-3" />
+                                {election.totalVotes.toLocaleString()} total
+                                verified votes
+                              </p>
+                              <p className="mt-1 truncate font-mono text-[10px] text-primary/60">
+                                Hash: {election.contractAddress}
                               </p>
                             </div>
                           </div>
                         </div>
                       </div>
                     ) : (
-                      <div className="text-center py-8">
-                        <p className="text-gray-500 dark:text-gray-400">
-                          No votes recorded for this election yet.
+                      <div className="rounded-xl border border-dashed border-primary/20 bg-primary/5 py-10 text-center">
+                        <p className="font-bold text-foreground/70">
+                          No Results Found
                         </p>
-                        <p className="text-sm text-gray-400 dark:text-gray-500 mt-1">
-                          Contract: {election.contractAddress || 'Not configured'}
+                        <p className="mx-auto mt-1 max-w-xs text-sm text-muted-foreground">
+                          Blockchain data could not be retrieved for this
+                          election or no votes were cast.
                         </p>
+                        <code className="mt-4 block truncate px-4 text-[10px] text-muted-foreground/50">
+                          Addr: {election.contractAddress || 'N/A'}
+                        </code>
                       </div>
                     )}
                   </CardContent>
@@ -474,59 +360,72 @@ export default function ElectionHistory() {
             )}
           </div>
 
-          {/* Summary Stats */}
-          <Card className="mt-8">
+          <Card className="mt-8 border-white/10 bg-background/40 shadow-xl backdrop-blur-md">
             <CardHeader>
-              <CardTitle>Election Summary</CardTitle>
-              <CardDescription>Overview of all past elections</CardDescription>
+              <CardTitle className="text-lg font-bold">
+                Historical Statistics
+              </CardTitle>
+              <CardDescription>
+                Aggregate data from all verified blockchain elections
+              </CardDescription>
             </CardHeader>
             <CardContent>
               {isLoading ? (
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                  <Skeleton className="h-20 w-full rounded-lg" />
-                  <Skeleton className="h-20 w-full rounded-lg" />
-                  <Skeleton className="h-20 w-full rounded-lg" />
+                  <Skeleton className="h-24 w-full rounded-xl bg-primary/10" />
+                  <Skeleton className="h-24 w-full rounded-xl bg-primary/10" />
+                  <Skeleton className="h-24 w-full rounded-xl bg-primary/10" />
                 </div>
               ) : (
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                  <div className="rounded-lg bg-blue-50 dark:bg-blue-900/20 p-4 text-center">
-                    <p className="text-2xl font-bold text-blue-700 dark:text-blue-300">
+                  <div className="group relative rounded-xl border border-white/5 bg-primary/5 p-5 text-center transition-all hover:bg-primary/10">
+                    <p className="text-3xl font-black text-primary drop-shadow-[0_0_10px_rgba(var(--primary),0.3)]">
                       {electionHistory.length}
                     </p>
-                    <p className="text-sm text-blue-600 dark:text-blue-400">Total Elections</p>
+                    <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
+                      Archived Elections
+                    </p>
                   </div>
-                  <div className="rounded-lg bg-green-50 dark:bg-green-900/20 p-4 text-center">
-                    <p className="text-2xl font-bold text-green-700 dark:text-green-300">
+                  <div className="group relative rounded-xl border border-white/5 bg-primary/5 p-5 text-center transition-all hover:bg-primary/10">
+                    <p className="text-3xl font-black text-primary drop-shadow-[0_0_10px_rgba(var(--primary),0.3)]">
                       {electionHistory.length > 0
                         ? Math.round(
-                            electionHistory.reduce((sum, e) => sum + e.turnout, 0) /
-                              electionHistory.length
+                            electionHistory.reduce(
+                              (sum, e) => sum + e.turnout,
+                              0
+                            ) / electionHistory.length
                           )
-                        : 0
-                      }
+                        : 0}
                       %
                     </p>
-                    <p className="text-sm text-green-600 dark:text-green-400">Average Turnout</p>
+                    <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
+                      Avg. Verified Turnout
+                    </p>
                   </div>
-                  <div className="rounded-lg bg-purple-50 dark:bg-purple-900/20 p-4 text-center">
-                    <p className="text-2xl font-bold text-purple-700 dark:text-purple-300">
+                  <div className="group relative rounded-xl border border-white/5 bg-primary/5 p-5 text-center transition-all hover:bg-primary/10">
+                    <p className="text-3xl font-black text-primary drop-shadow-[0_0_10px_rgba(var(--primary),0.3)]">
                       {electionHistory
                         .reduce((sum, e) => sum + e.totalVotes, 0)
                         .toLocaleString()}
                     </p>
-                    <p className="text-sm text-purple-600 dark:text-purple-400">Total Votes Cast</p>
+                    <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
+                      Total Blockchain Votes
+                    </p>
                   </div>
                 </div>
               )}
             </CardContent>
           </Card>
 
-          {/* Call to Action */}
-          <div className="mt-8 text-center">
-            <Button asChild size="lg">
+          <div className="mt-12 pb-8 text-center">
+            <Button
+              asChild
+              size="lg"
+              className="rounded-full bg-primary px-8 shadow-[0_0_20px_rgba(var(--primary),0.4)] hover:bg-primary/90"
+            >
               <Link href="/dashboard/vote">
                 <Vote className="mr-2 h-5 w-5" />
-                Participate in Current Election
+                Cast Your Vote Now
               </Link>
             </Button>
           </div>
