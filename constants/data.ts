@@ -186,11 +186,17 @@ export const adminNavItems: NavItem[] = [
     label: 'results'
   },
   {
-    title: 'Users',
-    href: '/admin/users',
-    icon: 'user',
-    label: 'users'
+    title: 'History',
+    href: '/admin/history',
+    icon: 'history',
+    label: 'history'
   }
+  // {
+  //   title: 'Users',
+  //   href: '/admin/users',
+  //   icon: 'user',
+  //   label: 'users'
+  // }
 ];
 
 export const votingSteps = [

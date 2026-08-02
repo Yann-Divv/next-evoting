@@ -10,16 +10,18 @@ export const metadata: Metadata = {
 
 export default function DashboardLayout({
   children,
-  navItems
+  navItems,
+  showWallet = false
 }: {
   children: React.ReactNode;
   navItems: NavItem[];
+  showWallet?: boolean;
 }) {
   return (
     <div className="flex h-screen overflow-hidden">
       <Sidebar items={navItems} />
       <main className="relative w-full flex-1 overflow-y-auto overflow-x-hidden">
-        <Header items={navItems} />
+        <Header items={navItems} showWallet={showWallet} />
         {children}
       </main>
     </div>

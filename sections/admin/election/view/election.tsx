@@ -64,6 +64,8 @@ const FormSchema = z.object({
     })
 });
 
+type ElectionFormValues = z.infer<typeof FormSchema>;
+
 type Candidate = {
   id: number;
   name: string;
@@ -89,7 +91,7 @@ export default function ElectionManagementPage({
   const [initialCandidateIds, setInitialCandidateIds] = useState<number[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [electionName, setElectionName] = useState<string>('');
-  const [initialSchedule, setInitialSchedule] = useState({
+  const [initialSchedule, setInitialSchedule] = useState<ElectionFormValues>({
     isElectionActive: false,
     contractAddress: '',
     schedule: {
@@ -98,7 +100,7 @@ export default function ElectionManagementPage({
     }
   });
 
-  const form = useForm<z.infer<typeof FormSchema>>({
+  const form = useForm<ElectionFormValues>({
     resolver: zodResolver(FormSchema),
     defaultValues: initialSchedule
   });
@@ -119,7 +121,7 @@ export default function ElectionManagementPage({
           const allIds = (data ?? []).map((c: Candidate) => c.id);
           setSelectedIds((prev) => (prev.length > 0 ? prev : allIds));
         }
-      } catch (e) {
+      } catch {
         // ignore
       }
     })();
@@ -179,7 +181,7 @@ export default function ElectionManagementPage({
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
-  const saveSettings = async (data: z.infer<typeof FormSchema>) => {
+  const saveSettings = async (data: ElectionFormValues) => {
     try {
       await fetch('/api/election/settings', {
         method: 'POST',

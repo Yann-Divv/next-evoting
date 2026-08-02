@@ -21,6 +21,7 @@ import { Mail, Lock, Loader2, Eye, EyeOff } from 'lucide-react';
 import { toast } from '@/components/ui/use-toast';
 import { Progress } from '@/components/ui/progress';
 import { Icons } from '@/components/icons';
+import { Checkbox } from '@/components/ui/checkbox';
 
 export const metadata: Metadata = {
   title: 'Authentication',
@@ -34,6 +35,7 @@ export default function SignInViewPage() {
   const [loginPassword, setLoginPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [showLoginPassword, setShowLoginPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -42,7 +44,8 @@ export default function SignInViewPage() {
       const result = await signIn('credentials', {
         redirect: false,
         email: loginEmail,
-        password: loginPassword
+        password: loginPassword,
+        rememberMe: rememberMe
       });
 
       if (result?.error) {
@@ -176,6 +179,22 @@ export default function SignInViewPage() {
                       )}
                     </button>
                   </div>
+                </div>
+
+                <div className="flex items-center space-x-2">
+                  <Checkbox
+                    id="rememberMe"
+                    checked={rememberMe}
+                    onCheckedChange={(checked) =>
+                      setRememberMe(checked as boolean)
+                    }
+                  />
+                  <Label
+                    htmlFor="rememberMe"
+                    className="cursor-pointer text-sm font-medium leading-none"
+                  >
+                    Remember me
+                  </Label>
                 </div>
 
                 <Button type="submit" className="w-full" disabled={isLoading}>

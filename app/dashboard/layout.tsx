@@ -3,8 +3,10 @@ import { userNavItems } from '@/constants/data';
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative min-h-screen bg-background bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-background via-background to-primary/10 dark:to-primary/20">
-      <DashboardLayout navItems={userNavItems}>{children}</DashboardLayout>
+    <div className="relative min-h-screen bg-background">
+      <DashboardLayout navItems={userNavItems} showWallet={true}>
+        {children}
+      </DashboardLayout>
     </div>
   );
 }

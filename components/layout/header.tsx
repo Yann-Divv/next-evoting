@@ -6,9 +6,10 @@ import { NavItem } from '@/types';
 
 type HeaderProps = {
   items: NavItem[];
+  showWallet?: boolean;
 };
 
-export default function Header({ items }: HeaderProps) {
+export default function Header({ items, showWallet = false }: HeaderProps) {
   return (
     <div className="w-full p-4">
       <header className="sticky top-0 z-40 w-full rounded-2xl border border-border/40 bg-background/50 shadow-[0_4px_30px_rgba(0,0,0,0.05)] backdrop-blur-xl transition-all dark:shadow-[0_4px_30px_rgba(0,0,0,0.2)]">
@@ -17,7 +18,7 @@ export default function Header({ items }: HeaderProps) {
             <MobileSidebar items={items} />
           </div>
           <div className="flex items-center gap-4">
-            <UserNav />
+            {showWallet && <UserNav />}
             <ThemeToggle />
           </div>
         </nav>

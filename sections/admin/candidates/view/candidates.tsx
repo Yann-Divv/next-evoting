@@ -44,7 +44,7 @@ const CandidateFormFields = memo(
       <div className="grid gap-4 py-2">
         <div className="space-y-2">
           <Label htmlFor="candidate-name" className="text-foreground/80">
-            Candidate Name <span className="text-red-500">*</span>
+            Nama Kandidat <span className="text-red-500">*</span>
           </Label>
           <Input
             id="candidate-name"
@@ -87,7 +87,7 @@ const CandidateFormFields = memo(
         </div>
         <div className="space-y-2">
           <Label htmlFor="candidate-bio" className="text-foreground/80">
-            Description <span className="text-red-500">*</span>
+            Visi Misi <span className="text-red-500">*</span>
           </Label>
           <Textarea
             id="candidate-bio"
