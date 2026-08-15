@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.20;
 
 contract Voting {
@@ -5,9 +6,9 @@ contract Voting {
 
     mapping(uint256 => uint256) public votesReceived;
     mapping(address => bool) public hasVoted;
-    uint256 private totalVotesCast;
+    uint256 internal totalVotesCast;
 
-    function vote(uint256 candidateId) external {
+    function vote(uint256 candidateId) public virtual {
         require(!hasVoted[msg.sender], "Already voted");
         hasVoted[msg.sender] = true;
         votesReceived[candidateId] += 1;

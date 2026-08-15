@@ -17,7 +17,8 @@
     "hh:compile": "hardhat compile",
     "hh:node": "hardhat node",
     "hh:deploy:localhost": "hardhat run scripts/deploy.js --network localhost",
-    "hh:deploy:sepolia": "hardhat run scripts/deploy.js --network sepolia"
+    "hh:deploy:sepolia": "hardhat run scripts/deploy.js --network sepolia",
+    "test:echidna": "docker-compose run --rm echidna echidna contracts/EchidnaVotingTest.sol --contract EchidnaVotingTest --config echidna.yaml"
   },
   "lint-staged": {
     "**/*": [

@@ -1,0 +1,7 @@
+testMode: property
+testLimit: 50000
+
+# We want echidna to focus on testing properties and wrapper functions.
+# The contract we test is EchidnaVotingTest
+seqLen: 100
+workers: 1

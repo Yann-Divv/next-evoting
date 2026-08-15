@@ -8,7 +8,7 @@ services:
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: evoting_db
     ports:
-      - "5432:5432"
+      - '5432:5432'
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
@@ -20,7 +20,7 @@ services:
         NEXT_PUBLIC_CONTRACT_ADDRESS: ${NEXT_PUBLIC_CONTRACT_ADDRESS}
         NEXT_PUBLIC_CHAIN_ID: ${NEXT_PUBLIC_CHAIN_ID}
     ports:
-      - "3001:3000"
+      - '3001:3000'
     environment:
       DATABASE_URL: postgresql://postgres:postgres@db:5432/evoting_db?schema=public
       NEXTAUTH_URL: http://localhost:3001
@@ -42,6 +42,13 @@ services:
     depends_on:
       - db
     command: sh -c "npx prisma db push && npm run seed && npm run start"
+
+  echidna:
+    image: trailofbits/eth-security-toolbox
+    volumes:
+      - .:/app
+    working_dir: /app
+    command: /bin/bash
 
 volumes:
   postgres_data:
