@@ -118,7 +118,7 @@ export default function OverViewPage() {
             </CardContent>
             <CardFooter>
               <Button asChild className="w-full">
-                <Link href="/dashboard/vote">Go to Voting Page</Link>
+                <Link href="/dashboard/voter-guide">View Voter Guide</Link>
               </Button>
             </CardFooter>
           </Card>

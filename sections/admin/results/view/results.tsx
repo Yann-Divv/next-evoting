@@ -29,14 +29,7 @@ import { getVotesForCandidate } from '@/utils/getContract';
 import { toast } from '@/components/ui/use-toast';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import jsPDF from 'jspdf';
-import 'jspdf-autotable';
-
-// Extend jsPDF with autoTable for TypeScript
-declare module 'jspdf' {
-  interface jsPDF {
-    autoTable: (options: any) => jsPDF;
-  }
-}
+import autoTable from 'jspdf-autotable';
 
 type Candidate = {
   id: number;
@@ -160,7 +153,7 @@ export default function ElectionResultsPage() {
       doc.setTextColor(0, 0, 0);
       doc.text('Ringkasan Statistik', 14, 45);
 
-      doc.autoTable({
+      autoTable(doc, {
         startY: 50,
         head: [['Deskripsi', 'Nilai']],
         body: [
@@ -173,7 +166,7 @@ export default function ElectionResultsPage() {
           ]
         ],
         theme: 'striped',
-        headStyles: { fillStyle: [59, 130, 246] }
+        headStyles: { fillColor: [59, 130, 246] }
       });
 
       // Results Table
@@ -193,7 +186,7 @@ export default function ElectionResultsPage() {
           : '0.0%'
       ]);
 
-      doc.autoTable({
+      autoTable(doc, {
         startY: (doc as any).lastAutoTable.finalY + 20,
         head: [
           ['No', 'Nama Kandidat', 'Partai/Bidang', 'Jumlah Suara', 'Persentase']

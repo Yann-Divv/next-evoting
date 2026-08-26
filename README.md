@@ -15,8 +15,6 @@ Tested and Secured decentralized voting application for secure and transparent e
 - [Docker Deployment](#-docker-deployment)
 - [Authentication](#-authentication)
 - [Database Schema](#-database-schema)
-- [Contributing](#-contributing)
-- [License](#-license)
 
 ## ✨ Features
 
@@ -110,7 +108,7 @@ Before running this application, make sure you have:
 
    ```bash
    git clone "This Repository URL"
-   cd next-evoting-app
+   cd next-evoting
    ```
 
 2. **Install dependencies**
@@ -143,7 +141,7 @@ Before running this application, make sure you have:
 
 6. **Open the application**
 
-   Visit [http://localhost:3000](http://localhost:3000) in your browser.
+   Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ## ⚙️ Configuration
 
@@ -153,30 +151,26 @@ Create a `.env.local` file with the following variables:
 
 ```env
 # Database
-DATABASE_URL="postgresql://username:password@localhost:5432/evoting_db"
+DATABASE_URL="postgresql://username:password@localhost:5432/example_db"
 
 # Blockchain Config
 NEXT_PUBLIC_CONTRACT_ADDRESS="0x..."
-NEXT_PUBLIC_CHAIN_ID="1" # Ethereum Mainnet
+NEXT_PUBLIC_CHAIN_ID="1" # Your Chain Id
+SEPOLIA_RPC_URL= # Replace Your Sepolia RPC Url
+DEPLOYER_PRIVATE_KEY= # Replace Your Deployer Private Key
 
 # NextAuth Configuration
 NEXTAUTH_URL="http://localhost:3000"
 NEXTAUTH_SECRET="your-secret-key"
 
-# WhatsApp Admin Number
-NEXT_PUBLIC_ADMIN_WHATSAPP=
-
-# Firebase Config
-NEXT_PUBLIC_FIREBASE_API_KEY=
-NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=
-NEXT_PUBLIC_FIREBASE_PROJECT_ID=
-NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=
-NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=
-NEXT_PUBLIC_FIREBASE_APP_ID=
+# Google OAuth
+GOOGLE_CLIENT_ID= # Replace Your Google Client Id
+GOOGLE_CLIENT_SECRET= # Replace Your Google Client Secret
 
 # Supabase Config
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_ANON_KEY=
+NEXT_PUBLIC_SUPABASE_URL= # Replace Your Supabase Url
+NEXT_PUBLIC_SUPABASE_ANON_KEY= # Replace Your Supabase Anon Key
+SUPABASE_SERVICE_ROLE_KEY= # Replace Your Supabase Service Role Key
 ```
 
 ### Database Setup
@@ -279,8 +273,8 @@ The application uses **NextAuth.js** with the following features:
 - **User**: Can vote, view candidates, see results
 - **Admin**: Full access to management features
 
-## 📄 License
+## 📄 Licensed To Universitas Putra Bangsa
 
-This project is licensed under the **MIT License** - see the LICENSE file for details.
+This project is licensed under the E-Voting by Universitas Putra Bangsa
 
 ##

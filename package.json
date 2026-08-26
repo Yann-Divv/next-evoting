@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "author": {
-    "name": "Ichisnn",
-    "url": "https://github.com/hussainabdillah"
+    "name": "Yan-devops-junior",
+    "url": "https://github.com/Yan-devops-junior"
   },
   "scripts": {
     "dev": "next dev",

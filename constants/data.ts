@@ -190,153 +190,128 @@ export const adminNavItems: NavItem[] = [
     href: '/admin/history',
     icon: 'history',
     label: 'history'
+  },
+  {
+    title: 'Users',
+    href: '/admin/users',
+    icon: 'user',
+    label: 'users'
   }
-  // {
-  //   title: 'Users',
-  //   href: '/admin/users',
-  //   icon: 'user',
-  //   label: 'users'
-  // }
 ];
 
 export const votingSteps = [
   {
-    title: 'Registration & Sign In',
+    title: 'Create Wallet',
     description:
-      'Before you can vote, you need to register and sign in to your account.',
+      'Setelah login, Anda perlu membuat wallet Metamask dan terhubung ke jaringan blockchain untuk proses voting!',
     steps: [
       {
-        title: 'Create an account',
+        title: 'Install ekstensi Metamask',
         description:
-          'Sign up with your email address and create a secure password.',
-        image: 'https://i.imgur.com/qZmeZT4.gif',
-        tips: 'Use a strong password, and remember the password.'
-      },
-      {
-        title: 'Login to your account',
-        description:
-          'After creating account, switch to tab Login. And Login with your credentials. The next step is creating wallet for voting process.',
-        image: 'https://i.imgur.com/tX6iYqu.gif',
-        tips: 'Save info if needed.'
-      }
-      // {
-      //   title: "Verify your identity",
-      //   description: "Contact admin if for verification.",
-      //   image: "/placeholder",
-      //   tips: "Make sure to contact the admin for verification process."
-      // },
-      // {
-      //   title: "Complete registration",
-      //   description: "Congratulations you're successfully creating your account. The next step is creating wallet for voting process.",
-      //   image: "/",
-      //   tips: "It will show the website. Click voter guide for the complete guide"
-      // }
-    ]
-  },
-  {
-    title: 'Creating Wallet',
-    description:
-      'Once registered, you can create Metamask wallet and connect to the blockchain network for voting process.',
-    steps: [
-      {
-        title: 'Install Metamask extension',
-        description:
-          'Install Metamask, and add it as extension on your web browser.',
-        image: 'https://i.imgur.com/JYHzoBm.png',
-        tips: 'Install it from chrome web store or official web page Metamask',
+          'Install Metamask, dan tambahkan sebagai ekstensi di browser web Anda.',
+        image: '/guide/Metamask1.png',
+        tips: 'Disarankan untuk meng-install Metamask di Google Chrome Web Store',
         link: 'https://chromewebstore.google.com/detail/metamask/nkbihfbeogaeaoehlefnkodbefgpgknn'
       },
       {
-        title: 'Create your very first wallet',
+        title: 'Create Akun Metamask',
         description:
-          'Create a new wallet, follow the instruction. You can secure your wallet later.',
-        image: 'https://i.imgur.com/Ku03wVD.gif',
-        tips: 'Remember carefully your password.'
+          'Buat akun baru dengan opsi yang ada, lalu ikuti instruksinya.',
+        image: '/guide/Metamask2.png',
+        tips: 'Ingat baik-baik password Anda!',
+        link: 'extension://ejbalbakoplchlghecdalmeeeajnimhm/home.html#/onboarding/welcome?login=new'
       },
       {
-        title: 'Pin Metamask extension',
+        title: 'Hubungkan ke Jaringan Blockchain',
         description:
-          'Once you created your wallet, pin Metamask extension to ease your voting process.',
-        image: 'https://i.imgur.com/m2izzS8.png',
-        tips: "Make sure you're pin the extension, the Metamask logo will appear on top bar of your web browser."
+          'Buka Metamask lalu pergi ke account, lalu klik Add Wallet, lalu pilih Import an account. Kemudian isi private key akun Anda dan klik Import.',
+        image: '/guide/Metamask3.png',
+        tips: 'Pastikan pilih jaringan yang benar!'
       },
       {
-        title: 'Connect to Sepolia network',
+        title: 'Cek saldo Anda',
         description:
-          'Open Metamask and then go to the listed network (top left), show test networks and choose Sepolia network.',
-        image: 'https://i.imgur.com/01Bx1Xn.gif',
-        tips: "Make sure you're choosing the right network, the Sepolia network."
-      },
-      {
-        title: 'Claim Sepolia faucet from Google Cloud Web 3',
-        description:
-          'This is required because the voting process require amount of Sepolia tokens on your wallet. Input your wallet address by copying from Metamask.',
-        image: 'https://i.imgur.com/Cu9vfQg.gif',
-        tips: "Make sure you're already login to your google account",
-        link: 'https://cloud.google.com/application/web3/faucet/ethereum/sepolia'
-      },
-      {
-        title: 'Check your balance',
-        description:
-          "Check your balance. It should be 0.05 SepoliaETH, then you're ready to vote.",
-        image: 'https://i.imgur.com/3tUHzYE.png',
-        tips: 'Make sure the balance amount is 0.05 SepoliaETH'
+          'Periksa saldo Anda. Harus ada minimal 1 ETH di Metamask Anda lalu Anda siap untuk voting.',
+        image: '/guide/Metamask4.png',
+        tips: 'Pastikan jumlah saldo cukup untuk biaya gas!'
       }
     ]
   },
   {
-    title: 'Casting Your Vote',
-    description: 'Follow these steps to cast your vote successfully.',
+    title: 'Connect Wallet',
+    description:
+      'Setelah anda membuat akun Metamask, selanjutnya anda harus menghubungkan sistem anda ke jaringan blockchain!',
     steps: [
       {
-        title: 'Review candidates',
+        title: 'Klick Connect Wallet',
         description:
-          'Take your time to review all candidates and their information.',
-        image: 'https://i.imgur.com/G7NikoZ.gif',
-        tips: 'Click on each candidate to view their detailed profile.',
+          'Pop up metamask akan muncul, lalu masukan password akun metamask anda!',
+        image: '/guide/connect.png',
+        tips: 'Klik tombol Connect wallet agar pop up muncul!',
+        link: 'https://chromewebstore.google.com/detail/metamask/nkbihfbeogaeaoehlefnkodbefgpgknn'
+      },
+      {
+        title: 'Pilih wallet yang akan anda gunakan',
+        description:
+          'Anda bisa memilih wallet mana yang akan digunakan pada sistem anda. Sistem ini hanya bisa menerima 1 akun 1 vote',
+        image: '/guide/wallet.png',
+        tips: 'Pastikan jaringan blockchain yang terhubung benar!'
+      },
+      {
+        title: 'Cek Status Koneksi di Sistem',
+        description:
+          'Jika wallet sudah berhasil terhubung, maka akan muncul wallet address di antar muka sistem anda',
+        image: '/guide/connect1.png',
+        tips: 'Status ini penting supaya anda bisa kirim suara ke blockchain!'
+      }
+    ]
+  },
+  {
+    title: 'Casting Vote',
+    description: 'Ikuti langkah-langkah berikut untuk memberikan suara Anda!',
+    steps: [
+      {
+        title: 'Tinjau kandidat',
+        description:
+          'Luangkan waktu untuk meninjau semua kandidat dan informasi mereka.',
+        image: '/guide/vote1.png',
+        tips: 'Klik info untuk detail informasi kandidat!',
         link: '/dashboard/candidates'
       },
       {
-        title: 'Go to Vote page and Submit your vote',
+        title: 'Pergi ke halaman Vote dan berikan suara',
         description:
-          'Click vote on your preferred candidate. And click confirm ',
-        image: 'https://i.imgur.com/jc8yzrR.gif',
-        tips: 'You can change your selection before submitting your final vote, by clicking cancel.',
+          'Klik vote pada kandidat sesuai dengan pilihan Anda. Lalu tunggu sampai metamask menyiapkan pop up transaksi',
+        image: '/guide/vote3.png',
+        tips: 'Pastikan anda sudah Connect Wallet!',
         link: '/dashboard/vote'
       },
       {
-        title: 'Connect your Metamask wallet to the website.',
+        title: 'Kirim suara Anda',
         description:
-          'Metamask window will appear. Enter your Metamask password if needed. And click connect.',
-        image: 'https://i.imgur.com/imJZ7Y3.png',
-        tips: 'This is your last chance to change your vote before final submission.'
-      },
-      {
-        title: 'Submit your vote ',
-        description:
-          "Transaction window will appear, review all the request. Then Click the 'Confirm' button to cast your vote and your transaction. The transaction will use the sepolia token that you had claim before.",
-        image: 'https://i.imgur.com/cqnXZC1.png',
-        tips: 'Once you click confirm, your vote cannot be changed or revoked.'
+          "Pop up transaksi akan muncul, tinjau permintaannya. Lalu klik tombol 'Confirm' untuk mengirim suara Anda",
+        image: '/guide/vote2.png',
+        tips: 'Setelah klik confirm, suara Anda tidak bisa diubah atau ditarik kembali!'
       }
     ]
   },
   {
     title: 'After Voting',
-    description: "What happens after you've cast your vote.",
+    description: 'Apa yang terjadi setelah Anda memberikan suara?',
     steps: [
       {
-        title: 'Confirmation receipt',
+        title: 'Tanda terima konfirmasi',
         description:
-          "You'll receive a digital receipt confirming your vote was recorded. You also can check it on sepolia block explorer.",
-        image: 'https://i.imgur.com/Tj6gIff.gif',
-        tips: 'Save the transaction id as proof of your participation.'
+          'Anda akan menerima tanda terima digital yang mengonfirmasi suara Anda terekam. Anda juga bisa mengeceknya di Block explorer',
+        image: '/guide/b.png',
+        tips: 'Simpan ID transaksi sebagai bukti partisipasi Anda!'
       },
       {
-        title: 'Track election results',
+        title: 'Pantau hasil pemilihan',
         description:
-          'Visit the Results page to track the election in real-time.',
-        image: 'https://i.imgur.com/sRCvEjX.png',
-        tips: 'Results are updated in real-time but are not final until the election closes.',
+          'Kunjungi halaman Results untuk memantau pemilihan secara real-time',
+        image: '/guide/r.png',
+        tips: 'Hasil diperbarui secara real-time dan langsung diambil dari blockchain!',
         link: '/dashboard/results'
       }
     ]
