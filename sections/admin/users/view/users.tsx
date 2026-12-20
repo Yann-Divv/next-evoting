@@ -45,7 +45,6 @@ import {
 } from 'lucide-react';
 import { toast } from '@/components/ui/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
-import { CellAction } from '../cell-action';
 
 // Temporary pagination - will use proper pagination once it's available
 const SimplePagination = ({
@@ -221,11 +220,6 @@ export default function UsersManagementPage() {
     }
   };
 
-  // Handle refresh after actions
-  const handleRefresh = () => {
-    fetchUsers();
-  };
-
   return (
     <PageContainer scrollable={true}>
       <div className="space-y-4">
@@ -284,10 +278,9 @@ export default function UsersManagementPage() {
                       Email
                     </TableHead>
                     <TableHead className="hidden md:table-cell">
-                      Created date
+                      Updated date
                     </TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -305,9 +298,6 @@ export default function UsersManagementPage() {
                         </TableCell>
                         <TableCell>
                           <Skeleton className="h-6 w-20" />
-                        </TableCell>
-                        <TableCell>
-                          <Skeleton className="h-8 w-20" />
                         </TableCell>
                       </TableRow>
                     ))
@@ -338,14 +328,11 @@ export default function UsersManagementPage() {
                             {user.status}
                           </span>
                         </TableCell>
-                        <TableCell>
-                          <CellAction data={user} onUpdate={handleRefresh} />
-                        </TableCell>
                       </TableRow>
                     ))
                   ) : (
                     <TableRow>
-                      <TableCell colSpan={5} className="h-24 text-center">
+                      <TableCell colSpan={4} className="h-24 text-center">
                         No users found.
                       </TableCell>
                     </TableRow>

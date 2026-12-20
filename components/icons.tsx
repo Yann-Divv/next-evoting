@@ -195,7 +195,7 @@ export const Icons = {
         stroke-linejoin="round"
       />
       <path
-        d="M179.7 193.5L188 176.1L208 185.2L179.7 193.5Z"
+        d="M179.7 193.5L188.1 176.1L208 185.2L179.7 193.5Z"
         fill="#233447"
         stroke="#233447"
         stroke-linecap="round"
@@ -319,6 +319,139 @@ export const Icons = {
         stroke="#F6851B"
         stroke-linecap="round"
         stroke-linejoin="round"
+      />
+    </svg>
+  ),
+  chainVote: ({ ...props }: LucideProps) => (
+    <svg
+      aria-hidden="true"
+      focusable="false"
+      viewBox="0 0 48 48"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}
+    >
+      <defs>
+        <linearGradient id="chainVoteGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="currentColor" stopOpacity="1" />
+          <stop offset="100%" stopColor="#3B82F6" stopOpacity="1" />
+        </linearGradient>
+      </defs>
+      <rect
+        x="5"
+        y="14"
+        width="14"
+        height="14"
+        rx="4"
+        stroke="url(#chainVoteGrad)"
+        strokeWidth="2.5"
+        fill="none"
+      />
+      <rect
+        x="17"
+        y="8"
+        width="14"
+        height="14"
+        rx="4"
+        stroke="url(#chainVoteGrad)"
+        strokeWidth="2.5"
+        fill="none"
+      />
+      <rect
+        x="29"
+        y="20"
+        width="14"
+        height="14"
+        rx="4"
+        stroke="url(#chainVoteGrad)"
+        strokeWidth="2.5"
+        fill="none"
+      />
+      <path
+        d="M12 30L19 37L36 20"
+        stroke="url(#chainVoteGrad)"
+        strokeWidth="3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
+      />
+    </svg>
+  ),
+  chainVoteShield: ({ ...props }: LucideProps) => (
+    <svg
+      aria-hidden="true"
+      focusable="false"
+      viewBox="0 0 48 48"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}
+    >
+      <defs>
+        <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="currentColor" stopOpacity="1" />
+          <stop offset="100%" stopColor="#3B82F6" stopOpacity="1" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M24 4L7 10V22C7 32 15 40 24 44C33 40 41 32 41 22V10L24 4Z"
+        stroke="url(#shieldGrad)"
+        strokeWidth="2.5"
+        strokeLinejoin="round"
+        fill="none"
+      />
+      <circle cx="11" cy="16" r="1.3" fill="url(#shieldGrad)" />
+      <circle cx="11" cy="22" r="1.3" fill="url(#shieldGrad)" />
+      <circle cx="11" cy="28" r="1.3" fill="url(#shieldGrad)" />
+      <circle cx="37" cy="16" r="1.3" fill="url(#shieldGrad)" />
+      <circle cx="37" cy="22" r="1.3" fill="url(#shieldGrad)" />
+      <circle cx="37" cy="28" r="1.3" fill="url(#shieldGrad)" />
+      <circle cx="24" cy="7" r="1.3" fill="url(#shieldGrad)" />
+      <circle cx="17" cy="40" r="1.3" fill="url(#shieldGrad)" />
+      <circle cx="31" cy="40" r="1.3" fill="url(#shieldGrad)" />
+      <path
+        d="M18 30L22 34L32 22"
+        stroke="url(#shieldGrad)"
+        strokeWidth="3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
+      />
+      <rect
+        x="16"
+        y="14"
+        width="16"
+        height="12"
+        rx="3"
+        stroke="url(#shieldGrad)"
+        strokeWidth="2"
+        fill="none"
+      />
+      <line
+        x1="20"
+        y1="18"
+        x2="28"
+        y2="18"
+        stroke="url(#shieldGrad)"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+      <line
+        x1="20"
+        y1="21"
+        x2="28"
+        y2="21"
+        stroke="url(#shieldGrad)"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+      <line
+        x1="20"
+        y1="24"
+        x2="25"
+        y2="24"
+        stroke="url(#shieldGrad)"
+        strokeWidth="1.5"
+        strokeLinecap="round"
       />
     </svg>
   )

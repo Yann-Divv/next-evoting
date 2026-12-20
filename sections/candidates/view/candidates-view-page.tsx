@@ -69,7 +69,7 @@ export default function CandidatesViewPage() {
       <main className="flex-1 overflow-auto p-4 sm:p-8">
         <div className="mx-auto max-w-6xl space-y-8">
           {/* Header Card */}
-          <Card className="group relative overflow-hidden border-border/20 bg-background/40 shadow-lg backdrop-blur-xl transition-all duration-500">
+          <Card className="group relative mb-8 overflow-hidden border-border/20 bg-background/40 shadow-lg backdrop-blur-xl transition-all duration-500 hover:-translate-y-1 hover:shadow-primary/20">
             <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-blue-500/5 opacity-50" />
             <CardHeader className="relative z-10 py-6">
               <CardTitle className="bg-gradient-to-r from-primary to-blue-400 bg-clip-text pb-2 text-center text-3xl font-extrabold text-transparent drop-shadow-sm sm:text-4xl">
@@ -212,7 +212,7 @@ export default function CandidatesViewPage() {
               </Card>
 
               {/* Navigation Button */}
-              <div className="flex justify-center pt-4">
+              <div className="-ml-20 flex justify-center pt-4">
                 <Button
                   size="lg"
                   onClick={() => router.push('/dashboard/vote')}

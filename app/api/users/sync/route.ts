@@ -16,22 +16,27 @@ export async function POST() {
         {
           id_mahasiswa: '1001',
           nama: 'Budi Santoso',
-          email: 'budi.santoso@student.kampus.ac.id'
+          email: 'budi_santoso@student.upb.ac.id'
         },
         {
           id_mahasiswa: '1002',
           nama: 'Siti Aminah',
-          email: 'siti.aminah@student.kampus.ac.id'
+          email: 'sitiaminah@student.upb.ac.id'
         },
         {
           id_mahasiswa: '1003',
-          nama: 'Joko Widodo',
-          email: 'joko.w@student.kampus.ac.id'
+          nama: 'Jokowi Dodo',
+          email: 'widojokowi@student.upb.ac.id'
         },
         {
           id_mahasiswa: '1004',
-          nama: 'Andi Wijaya',
-          email: 'andi.wijaya@student.kampus.ac.id'
+          nama: 'Pragos El Purba',
+          email: 'purbapragos@student.upb.ac.id'
+        },
+        {
+          id_mahasiswa: '1005',
+          nama: 'Alingga Putra',
+          email: 'altragaming@student.upb.ac.id'
         }
       ]
     };

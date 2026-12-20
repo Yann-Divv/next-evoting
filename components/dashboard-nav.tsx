@@ -44,10 +44,10 @@ export function DashboardNav({
                   <Link
                     href={item.disabled ? '/' : item.href}
                     className={cn(
-                      'group flex items-center gap-2 overflow-hidden rounded-lg py-2.5 text-sm font-medium transition-all duration-300 ease-in-out hover:translate-x-1 hover:bg-primary/10 hover:text-primary',
+                      'group flex items-center gap-2 overflow-hidden rounded-lg py-2.5 text-sm font-semibold transition-all duration-300 ease-in-out hover:translate-x-1 hover:bg-primary/10 hover:text-primary',
                       path === item.href
                         ? 'bg-primary/15 text-primary shadow-[inset_4px_0_0_0_hsl(var(--primary))]'
-                        : 'transparent text-muted-foreground',
+                        : 'transparent text-foreground',
                       item.disabled && 'cursor-not-allowed opacity-80'
                     )}
                     onClick={() => {

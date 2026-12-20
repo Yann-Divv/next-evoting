@@ -2,7 +2,8 @@
 import { DashboardNav } from '@/components/dashboard-nav';
 import { useSidebar } from '@/hooks/useSidebar';
 import { cn } from '@/lib/utils';
-import { ChevronLeft, Vote, LogOut, User } from 'lucide-react';
+import { Icons } from '@/components/icons';
+import { ChevronLeft, LogOut, User } from 'lucide-react';
 import Link from 'next/link';
 import { NavItem } from '@/types';
 import { useSession, signOut } from 'next-auth/react';
@@ -40,14 +41,33 @@ export default function Sidebar({ className, items }: SidebarProps) {
       <div className="flex h-full flex-col">
         <div className="flex-1 overflow-y-auto overflow-x-hidden">
           <div className="hidden p-5 pt-10 lg:block">
-            <Link href={'#'} className="flex items-start">
-              {!isMinimized && (
-                <>
-                  <Vote className="mr-2 h-6 w-6 text-primary drop-shadow-[0_0_10px_hsla(var(--primary),0.5)]" />
-                  <span className="bg-gradient-to-r from-primary to-blue-500 bg-clip-text text-xl font-bold tracking-wider text-transparent">
-                    CHAIN VOTE
-                  </span>
-                </>
+            <Link href={'#'} className="flex items-center">
+              {!isMinimized ? (
+                <div className="group flex items-center gap-3">
+                  <div className="relative">
+                    <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-primary/30 to-blue-500/30 blur-md transition-all duration-500 group-hover:blur-lg" />
+                    <div className="relative flex h-10 w-10 items-center justify-center rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/10 to-blue-500/10 shadow-lg backdrop-blur-sm transition-all duration-300 group-hover:scale-105 group-hover:border-primary/40">
+                      <Icons.chainVoteShield className="h-7 w-7 text-primary drop-shadow-[0_0_8px_hsla(var(--primary),0.4)]" />
+                    </div>
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="bg-gradient-to-r from-primary via-blue-500 to-indigo-500 bg-clip-text text-xl font-black tracking-tight text-transparent">
+                      CHAIN
+                    </span>
+                    <span className="-mt-1 bg-gradient-to-r from-indigo-500 via-blue-500 to-primary bg-clip-text text-xl font-black tracking-tight text-transparent">
+                      VOTE
+                    </span>
+                  </div>
+                </div>
+              ) : (
+                <div className="group flex w-full justify-center">
+                  <div className="relative">
+                    <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-primary/30 to-blue-500/30 blur-md transition-all duration-500 group-hover:blur-lg" />
+                    <div className="relative flex h-11 w-11 items-center justify-center rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/10 to-blue-500/10 shadow-lg backdrop-blur-sm transition-all duration-300 group-hover:scale-105 group-hover:border-primary/40">
+                      <Icons.chainVoteShield className="h-7 w-7 text-primary drop-shadow-[0_0_8px_hsla(var(--primary),0.4)]" />
+                    </div>
+                  </div>
+                </div>
               )}
             </Link>
           </div>
