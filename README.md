@@ -34,11 +34,11 @@ The core principle is **hybrid architecture**:
 - **Email verification** with expiring tokens (Nodemailer)
 - **Route protection** with middleware and automatic role-based redirects (`/admin` ↔ `/dashboard`)
 
-### 🧾 Voter Verification (KYC)
+### 🧾 Voter Synchronization
 
-- **NIM verification** — validates a student ID number against the `EligibleVoter` list
-- **Face verification** — compares the student ID card (KTM) photo with a live selfie using **AWS Rekognition** (`CompareFaces`, similarity threshold ≥ 80%), transferred with AES encryption
-- Account status lifecycle: `Not Verified` → `Verified`, gated by admin or verification flow
+- **Admin synchronization** — Validates students by click on a sync button
+- **Integration** — Integrated with API from Managament System Information (SIM)
+- Account status lifecycle: `Not Verified` → `Verified`, gated by admin sync flow
 
 ### 🗳️ Voting System
 
@@ -91,7 +91,6 @@ The core principle is **hybrid architecture**:
 - **[Prisma](https://www.prisma.io/)** ORM + **PostgreSQL**
 - **[Supabase](https://supabase.io/)** Storage — candidate image uploads
 - **[Nodemailer](https://nodemailer.com/)** — email verification
-- **[Firebase](https://firebase.google.com/)** — Firestore (configured)
 
 ### Blockchain
 
@@ -99,13 +98,8 @@ The core principle is **hybrid architecture**:
 - **[Hardhat](https://hardhat.org/)** — compile, test, and deploy
 - **[Ethers.js v6](https://ethers.org/)** — client/contract interaction
 - **[MetaMask](https://metamask.io/)** — wallet
-- **Sepolia Testnet** — deployment target
+- **[Sepolia Testnet](https://sepolia.etherscan.io/)** — deployment target
 - **[Echidna](https://github.com/crytic/echidna)** — smart contract fuzzing (Docker)
-
-### Verification Services
-
-- **[AWS Rekognition](https://aws.amazon.com/rekognition/)** — face comparison for voter KYC
-- **[react-webcam](https://www.npmjs.com/package/react-webcam)** — selfie capture
 
 ### Development Tools
 
@@ -146,7 +140,7 @@ The core principle is **hybrid architecture**:
 - **PostgreSQL** database
 - **MetaMask** browser extension (for the voting flow)
 - (Optional) **Docker** for Echidna fuzzing
-- (Optional) **AWS account** with Rekognition access for face verification
+- (Optional) **AWS account** with Rekognition access for cloud services
 - (Optional) **Supabase** project for candidate image storage
 - **Git**
 
@@ -155,8 +149,8 @@ The core principle is **hybrid architecture**:
 1. **Clone the repository**
 
    ```bash
-   git clone "<repository-url>"
-   cd next-evoting-app
+   https://github.com/Yann-Divv/next-evoting.git
+   cd next-evoting
    ```
 
 2. **Install dependencies**
@@ -195,9 +189,9 @@ The core principle is **hybrid architecture**:
 
 Create a `.env.local` file (based on `env.example.txt`):
 
-```env
+````env
 # Database
-DATABASE_URL="postgresql://username:password@localhost:5432/evoting"
+DATABASE_URL="postgresql://yourusername:yourpassword@localhost:5432/yourdatabase"
 
 # Blockchain config
 NEXT_PUBLIC_CONTRACT_ADDRESS="0x..."   # deployed Voting contract address
@@ -216,47 +210,20 @@ GOOGLE_CLIENT_SECRET=""
 # WhatsApp admin contact (shown on the "not verified" dialog)
 NEXT_PUBLIC_ADMIN_WHATSAPP="62812xxxxxxx"
 
-# Email verification (Nodemailer / SMTP)
-NEXT_PUBLIC_BASE_URL="http://localhost:3000"
-EMAIL_SERVER_HOST="smtp.example.com"
-EMAIL_SERVER_PORT="587"
-EMAIL_SERVER_USER=""
-EMAIL_SERVER_PASSWORD=""
-EMAIL_FROM="no-reply@example.com"
-
-# AWS Rekognition (face verification)
-AWS_REGION="ap-southeast-1"
-AWS_ACCESS_KEY_ID=""
-AWS_SECRET_ACCESS_KEY=""
-NEXT_PUBLIC_FACE_ENCRYPT_KEY=""        # AES key (hex)
-NEXT_PUBLIC_FACE_ENCRYPT_IV=""         # AES iv (hex)
+# SIM CAMPUS API (Config for future integration)
+SIM_API_URL=your.sim-campus-api-url.com
+SIM_API_KEY=your.sim-campus-api-key
 
 # Supabase (candidate image storage, bucket: "uploads")
 NEXT_PUBLIC_SUPABASE_URL=""
 NEXT_PUBLIC_SUPABASE_ANON_KEY=""
 SUPABASE_SERVICE_ROLE_KEY=""
 
-# Firebase
-NEXT_PUBLIC_FIREBASE_API_KEY=""
-NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=""
-NEXT_PUBLIC_FIREBASE_PROJECT_ID=""
-NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=""
-NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=""
-NEXT_PUBLIC_FIREBASE_APP_ID=""
-NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID=""
-```
-
 > Candidate images are stored in a Supabase Storage bucket named **`uploads`** and must be publicly readable.
 
 ### Default seeded accounts
 
 `npm run seed` creates an admin and sample candidates (see [prisma/seed.ts](prisma/seed.ts)):
-
-| Role  | Email               | Password     |
-| ----- | ------------------- | ------------ |
-| Admin | `admin@evoting.com` | `adminevote` |
-
-> ⚠️ These are **development defaults**. Change the password (or remove the seed) before any real deployment.
 
 ## ⛓️ Blockchain Setup
 
@@ -280,7 +247,7 @@ npm run hh:compile            # compile contracts
 npm run hh:node               # start a local Hardhat node
 npm run hh:deploy:localhost   # deploy to localhost
 npm run hh:deploy:sepolia     # deploy to Sepolia
-```
+````
 
 After deploying, copy the printed contract address into `NEXT_PUBLIC_CONTRACT_ADDRESS`, and set `NEXT_PUBLIC_CHAIN_ID` to the matching network.
 
@@ -296,11 +263,10 @@ npm run test:echidna          # property-based fuzzing (Docker)
 ### For Voters
 
 1. Register a new account or log in
-2. Complete verification (NIM + face) or wait for admin approval
-3. Browse candidates and review their profiles
-4. Connect your wallet (MetaMask) on the user dashboard
-5. Cast your vote and confirm the transaction
-6. View live results and your transaction receipt
+2. Browse candidates and review their profiles
+3. Connect your wallet (MetaMask) on the user dashboard
+4. Cast your vote and confirm the transaction
+5. View live results and your transaction receipt
 
 ### For Administrators
 
