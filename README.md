@@ -1,122 +1,168 @@
-# 🗳️ Next.js E-Voting Application
+# 🗳️ Next.js E-Voting Application (ChainVote)
 
-Tested and Secured decentralized voting application for secure and transparent election processes. Universitas Putra Bangsa (UPB)
+A hybrid e-voting application for secure and transparent election processes at **Universitas Putra Bangsa (UPB)**.
+
+The core principle is **hybrid architecture**:
+
+- **Election metadata** (users, candidates, elections, schedules) lives in **PostgreSQL (via Prisma)**.
+- **The final vote tally** lives **only on the blockchain** (Solidity + Hardhat). The database never stores vote results — it only records _that_ a user has voted.
 
 ## 📋 Table of Contents
 
 - [Features](#-features)
 - [Tech Stack](#-tech-stack)
+- [Architecture](#-architecture)
 - [Prerequisites](#-prerequisites)
 - [Installation](#-installation)
 - [Configuration](#-configuration)
+- [Blockchain Setup](#-blockchain-setup)
 - [Usage](#-usage)
 - [Project Structure](#-project-structure)
 - [API Documentation](#-api-documentation)
 - [Docker Deployment](#-docker-deployment)
 - [Authentication](#-authentication)
 - [Database Schema](#-database-schema)
+- [Security Notes](#-security-notes)
 
 ## ✨ Features
 
 ### 🔐 Authentication & Authorization
 
-- **NextAuth.js** integration with credentials provider
-- **Role-based access control** (Admin/User)
-- **JWT token management** with secure sessions
-- **Route protection** with middleware
-- **Password hashing** with bcrypt
+- **NextAuth.js** with **Credentials** (email/password) and **Google OAuth** providers
+- **Role-based access control** (Admin / User)
+- **JWT sessions**, secure password hashing with **bcrypt**
+- **Email verification** with expiring tokens (Nodemailer)
+- **Route protection** with middleware and automatic role-based redirects (`/admin` ↔ `/dashboard`)
+
+### 🧾 Voter Verification (KYC)
+
+- **NIM verification** — validates a student ID number against the `EligibleVoter` list
+- **Face verification** — compares the student ID card (KTM) photo with a live selfie using **AWS Rekognition** (`CompareFaces`, similarity threshold ≥ 80%), transferred with AES encryption
+- Account status lifecycle: `Not Verified` → `Verified`, gated by admin or verification flow
 
 ### 🗳️ Voting System
 
-- **Secure voting mechanism** with one-vote-per-user
-- **Candidate management** (CRUD operations)
-- **Real-time vote counting** and results
-- **Blockchain integration** with Ethereum/Web3
-- **Wallet connection** support
+- **One vote per user per election** — enforced twice:
+  1. **Database**: unique constraint on `ElectionVote [userId, electionId]`
+  2. **Smart contract**: `hasVoted` mapping (`"double-lock integrity"`)
+- **MetaMask** wallet connection with network (chain ID) validation
+- Transaction sent to the **Voting smart contract**, transaction hash stored for auditing
+- Confirmation dialog, success receipt with **Etherscan** link, and confetti animation
 
 ### 👨‍💼 Admin Dashboard
 
-- **User management** (view, verify, manage users)
-- **Candidate administration** (add, edit, delete candidates)
-- **Election management** (start/stop elections)
-- **Results monitoring** with analytics
-- **Dashboard with statistics**
+- **User management** (paginated list, search, verify, delete)
+- **Candidate administration** — full CRUD with image upload to **Supabase Storage**
+- **Election management** — create elections, set name, schedule (from/to), assign candidates, and activate/deactivate (only one active election at a time)
+- **Results monitoring** — real-time tally read directly from the blockchain
+- **Dashboard statistics** — total voters, turnout, unverified users count
+- Vision: user sync from campus SIM (currently mocked)
 
 ### 👤 User Features
 
-- **User registration** and profile management
-- **Vote casting** with confirmation
-- **Candidate information** viewing
-- **Voting guide** and instructions
-- **Results viewing** after election
+- **User dashboard**, profile and session handling
+- Browse **candidates** (photo & info gallery)
+- **Cast a vote** with on-chain confirmation
+- **Results** — live results from the blockchain with pie chart
+- **History** — past elections
+- **Voter guide** — step-by-step instructions and FAQs
 
 ### 🎨 UI/UX
 
-- **Modern design** with Tailwind CSS
-- **Responsive layout** for all devices
+- Modern design with **Tailwind CSS** and **Shadcn UI / Radix**
 - **Dark/Light theme** support
-- **Accessible components** with Radix UI
-- **Interactive animations** and transitions
+- Responsive layouts, animated transitions, glassmorphism styling
+- Brand identity: the **Shield + Chain dots** logo (`chainVoteShield`)
 
 ## 🛠️ Tech Stack
 
 ### Frontend
 
-- **[Next.js](https://nextjs.org/)** - React framework with App Router
-- **[TypeScript](https://www.typescriptlang.org/)** - Type-safe JavaScript
-- **[Tailwind CSS](https://tailwindcss.com/)** - Utility-first CSS framework
-- **[Radix UI](https://www.radix-ui.com/)** - Accessible component library
-- **[Lucide React](https://lucide.dev/)** - Beautiful icons
-- **[React Hook Form](https://react-hook-form.com/)** - Form handling
-- **[Zod](https://zod.dev/)** - Schema validation
+- **[Next.js 14](https://nextjs.org/)** — App Router
+- **[TypeScript](https://www.typescriptlang.org/)**
+- **[Tailwind CSS](https://tailwindcss.com/)** + **[Shadcn UI](https://ui.shadcn.com/)** (Radix UI primitives)
+- **[React Hook Form](https://react-hook-form.com/)** + **[Zod](https://zod.dev/)** for forms and validation
+- **[Lucide React](https://lucide.dev/)** icons, **[Recharts](https://recharts.org/)** charts
 
 ### Backend & Database
 
-- **[NextAuth.js](https://next-auth.js.org/)** - Authentication solution
-- **[bcrypt](https://www.npmjs.com/package/bcrypt)** - Password hashing
-- **[Prisma](https://www.prisma.io/)** - Database ORM
-- **[PostgreSQL](https://www.postgresql.org/)** - Relational database
-- **[Supabase](https://supabase.io/)** - Real-time File Storage
+- **[NextAuth.js](https://next-auth.js.org/)** — authentication (JWT)
+- **[bcrypt](https://www.npmjs.com/package/bcrypt)** — password hashing
+- **[Prisma](https://www.prisma.io/)** ORM + **PostgreSQL**
+- **[Supabase](https://supabase.io/)** Storage — candidate image uploads
+- **[Nodemailer](https://nodemailer.com/)** — email verification
+- **[Firebase](https://firebase.google.com/)** — Firestore (configured)
 
 ### Blockchain
 
-- **[Ethers.js](https://ethers.org/)** - Ethereum library
-- **[Web3Modal](https://web3modal.com/)** - Wallet connection
-- **[Solidity](https://soliditylang.org/)** - Solidity-based voting contracts
-- **[Hardhat](https://hardhat.org/)** - Ethereum development framework
-- **[MetaMask](https://metamask.io/)** - Ethereum wallet
+- **[Solidity ^0.8.20](https://soliditylang.org/)** — voting smart contract
+- **[Hardhat](https://hardhat.org/)** — compile, test, and deploy
+- **[Ethers.js v6](https://ethers.org/)** — client/contract interaction
+- **[MetaMask](https://metamask.io/)** — wallet
+- **Sepolia Testnet** — deployment target
+- **[Echidna](https://github.com/crytic/echidna)** — smart contract fuzzing (Docker)
+
+### Verification Services
+
+- **[AWS Rekognition](https://aws.amazon.com/rekognition/)** — face comparison for voter KYC
+- **[react-webcam](https://www.npmjs.com/package/react-webcam)** — selfie capture
 
 ### Development Tools
 
-- **[ESLint](https://eslint.org/)** - Code linting
-- **[Prettier](https://prettier.io/)** - Code formatting
-- **[Husky](https://typicode.github.io/husky/)** - Git hooks
-- **[Docker](https://www.docker.com/)** - Containerization
+- ESLint, Prettier, Husky, lint-staged, Docker
+
+## 🏗️ Architecture
+
+```
+┌───────────────────────────┐        ┌──────────────────────────┐
+│   Next.js (App Router)     │        │   MetaMask / Browser     │
+│   UI + API routes          │        │   signer                 │
+└──────────────┬─────────────┘        └────────────┬─────────────┘
+               │                                    │ sign tx
+               │ Prisma                             ▼
+               ▼                          ┌──────────────────────┐
+   ┌────────────────────────┐             │  Voting.sol (chain)  │
+   │ PostgreSQL (metadata)  │             │  - votesReceived     │
+   │ - User                 │             │  - hasVoted          │
+   │ - Candidate            │  read tally │  - totalVotesCast    │
+   │ - ElectionSetting      │◀────────────│                      │
+   │ - ElectionVote (who    │  (ethers)   └──────────────────────┘
+   │   voted, NOT results)  │
+   │ - EligibleVoter        │
+   └────────────────────────┘
+```
+
+**Voting flow**
+
+1. User picks a candidate on `/dashboard/vote`.
+2. [lib/actions/vote.ts](lib/actions/vote.ts) requests accounts, validates the chain ID, and calls `vote(candidateId)` on the contract via the MetaMask signer.
+3. On success, the frontend calls `POST /api/vote` to record the `ElectionVote` row and set `User.hasVoted` — the DB never stores the tally.
+4. Results pages read the tally directly from the contract (`getVotes`).
 
 ## 📋 Prerequisites
 
-Before running this application, make sure you have:
-
-- **Node.js** (version 18 or higher)
-- **npm** or **yarn** package manager
+- **Node.js** 18 or higher
+- **npm**
 - **PostgreSQL** database
-- **Git** for version control
+- **MetaMask** browser extension (for the voting flow)
+- (Optional) **Docker** for Echidna fuzzing
+- (Optional) **AWS account** with Rekognition access for face verification
+- (Optional) **Supabase** project for candidate image storage
+- **Git**
 
 ## 🚀 Installation
 
 1. **Clone the repository**
 
    ```bash
-   git clone "This Repository URL"
-   cd next-evoting
+   git clone "<repository-url>"
+   cd next-evoting-app
    ```
 
 2. **Install dependencies**
 
    ```bash
    npm install
-   # or
-   yarn install
    ```
 
 3. **Set up environment variables**
@@ -125,156 +171,277 @@ Before running this application, make sure you have:
    cp env.example.txt .env.local
    ```
 
-4. **Configure database**
+   Fill in the values (see [Configuration](#-configuration)).
+
+4. **Set up the database**
 
    ```bash
    npx prisma generate
-   npx prisma db push / migrate dev
-   npx prisma db seed / npm run seed
+   npx prisma db push        # or: npx prisma migrate dev
+   npm run seed
    ```
 
-5. **Run the development server**
+5. **Compile & deploy the smart contract** (see [Blockchain Setup](#-blockchain-setup))
+
+6. **Run the development server**
 
    ```bash
    npm run dev
    ```
 
-6. **Open the application**
-
-   Open [http://localhost:3000](http://localhost:3000) in your browser.
+7. Open [http://localhost:3000](http://localhost:3000).
 
 ## ⚙️ Configuration
 
-### Environment Variables
-
-Create a `.env.local` file with the following variables:
+Create a `.env.local` file (based on `env.example.txt`):
 
 ```env
 # Database
-DATABASE_URL="postgresql://username:password@localhost:5432/example_db"
+DATABASE_URL="postgresql://username:password@localhost:5432/evoting"
 
-# Blockchain Config
-NEXT_PUBLIC_CONTRACT_ADDRESS="0x..."
-NEXT_PUBLIC_CHAIN_ID="1" # Your Chain Id
-SEPOLIA_RPC_URL= # Replace Your Sepolia RPC Url
-DEPLOYER_PRIVATE_KEY= # Replace Your Deployer Private Key
+# Blockchain config
+NEXT_PUBLIC_CONTRACT_ADDRESS="0x..."   # deployed Voting contract address
+NEXT_PUBLIC_CHAIN_ID="11155111"        # e.g. Sepolia = 11155111
+SEPOLIA_RPC_URL="https://sepolia.infura.io/v3/..."
+DEPLOYER_PRIVATE_KEY="0x..."           # deployer wallet private key
 
-# NextAuth Configuration
+# NextAuth
 NEXTAUTH_URL="http://localhost:3000"
-NEXTAUTH_SECRET="your-secret-key"
+NEXTAUTH_SECRET="..."                  # generate: openssl rand -base64 32
 
 # Google OAuth
-GOOGLE_CLIENT_ID= # Replace Your Google Client Id
-GOOGLE_CLIENT_SECRET= # Replace Your Google Client Secret
+GOOGLE_CLIENT_ID=""
+GOOGLE_CLIENT_SECRET=""
 
-# Supabase Config
-NEXT_PUBLIC_SUPABASE_URL= # Replace Your Supabase Url
-NEXT_PUBLIC_SUPABASE_ANON_KEY= # Replace Your Supabase Anon Key
-SUPABASE_SERVICE_ROLE_KEY= # Replace Your Supabase Service Role Key
+# WhatsApp admin contact (shown on the "not verified" dialog)
+NEXT_PUBLIC_ADMIN_WHATSAPP="62812xxxxxxx"
+
+# Email verification (Nodemailer / SMTP)
+NEXT_PUBLIC_BASE_URL="http://localhost:3000"
+EMAIL_SERVER_HOST="smtp.example.com"
+EMAIL_SERVER_PORT="587"
+EMAIL_SERVER_USER=""
+EMAIL_SERVER_PASSWORD=""
+EMAIL_FROM="no-reply@example.com"
+
+# AWS Rekognition (face verification)
+AWS_REGION="ap-southeast-1"
+AWS_ACCESS_KEY_ID=""
+AWS_SECRET_ACCESS_KEY=""
+NEXT_PUBLIC_FACE_ENCRYPT_KEY=""        # AES key (hex)
+NEXT_PUBLIC_FACE_ENCRYPT_IV=""         # AES iv (hex)
+
+# Supabase (candidate image storage, bucket: "uploads")
+NEXT_PUBLIC_SUPABASE_URL=""
+NEXT_PUBLIC_SUPABASE_ANON_KEY=""
+SUPABASE_SERVICE_ROLE_KEY=""
+
+# Firebase
+NEXT_PUBLIC_FIREBASE_API_KEY=""
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=""
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=""
+NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=""
+NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=""
+NEXT_PUBLIC_FIREBASE_APP_ID=""
+NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID=""
 ```
 
-### Database Setup
+> Candidate images are stored in a Supabase Storage bucket named **`uploads`** and must be publicly readable.
 
-1. **Create PostgreSQL database**
-2. **Run Prisma migrations**
-   ```bash
-   npx prisma migrate dev
-   ```
-3. **Seed the database**
-   ```bash
-   npm run seed
-   ```
+### Default seeded accounts
+
+`npm run seed` creates an admin and sample candidates (see [prisma/seed.ts](prisma/seed.ts)):
+
+| Role  | Email               | Password     |
+| ----- | ------------------- | ------------ |
+| Admin | `admin@evoting.com` | `adminevote` |
+
+> ⚠️ These are **development defaults**. Change the password (or remove the seed) before any real deployment.
+
+## ⛓️ Blockchain Setup
+
+The voting contract is [contracts/Voting.sol](contracts/Voting.sol).
+
+**Contract interface**
+
+| Function / State                | Description                                   |
+| ------------------------------- | --------------------------------------------- |
+| `vote(uint256 candidateId)`     | Cast a vote (reverts if caller already voted) |
+| `getVotes(uint256 candidateId)` | Returns vote count for a candidate            |
+| `getTotalVotesCast()`           | Returns total votes cast                      |
+| `hasAddressVoted(address)`      | Returns whether an address has voted          |
+| `votesReceived`, `hasVoted`     | Public mappings                               |
+| `Voted(address, uint256)`       | Event emitted on each vote                    |
+
+**Scripts**
+
+```bash
+npm run hh:compile            # compile contracts
+npm run hh:node               # start a local Hardhat node
+npm run hh:deploy:localhost   # deploy to localhost
+npm run hh:deploy:sepolia     # deploy to Sepolia
+```
+
+After deploying, copy the printed contract address into `NEXT_PUBLIC_CONTRACT_ADDRESS`, and set `NEXT_PUBLIC_CHAIN_ID` to the matching network.
+
+**Testing**
+
+```bash
+npx hardhat test              # unit tests (test/Voting.test.js)
+npm run test:echidna          # property-based fuzzing (Docker)
+```
 
 ## 💻 Usage
 
 ### For Voters
 
-1. **Register** a new account or **login**
-2. **Verify** your account (admin verification required)
-3. **Browse candidates** and their information
-4. **Cast your vote** securely
-5. **View results** after the election ends
+1. Register a new account or log in
+2. Complete verification (NIM + face) or wait for admin approval
+3. Browse candidates and review their profiles
+4. Connect your wallet (MetaMask) on the user dashboard
+5. Cast your vote and confirm the transaction
+6. View live results and your transaction receipt
 
 ### For Administrators
 
-1. **Login** with admin credentials
-2. **Manage users** (verify, view, delete)
-3. **Add/edit candidates** for the election
-4. **Monitor voting progress** and statistics
-5. **View and export results**
+1. Log in with admin credentials
+2. Manage users (verify, view, delete)
+3. Add / edit / delete candidates
+4. Configure and activate an election (name, schedule, candidates)
+5. Monitor turnout and review/export results
 
 ## 📁 Project Structure
 
 ```
-├── app/                  # Next.js App Router
-│   ├── (auth)/           # Authentication pages
-│   ├── admin/            # Admin dashboard
-│   ├── api/              # API routes
-│   └── dashboard/        # User dashboard
-├── components/           # Reusable UI components
-│   ├── ui/               # Base UI components
-│   ├── layout/           # Layout components
-│   └── modal/            # Modal components
-├── lib/                  # Utility libraries
-│   ├── prisma.ts         # Database client
-│   ├── utils.ts          # Helper functions
-│   └── actions/          # Server actions
-├── prisma/               # Database schema & migrations
-├── sections/             # Page sections/features
-├── types/                # TypeScript type definitions
-├── hooks/                # Custom React hooks
-├── constants/            # Application constants
-├── auth.config.ts        # NextAuth configuration
-├── auth.ts               # Auth helpers
-└── middleware.ts         # Route protection
+├── app/                      # Next.js App Router
+│   ├── (auth)/               # Sign-in page
+│   ├── admin/                # Admin dashboard (candidates, election, results, history, users)
+│   ├── dashboard/            # User dashboard (candidates, vote, results, history, voter-guide, verification)
+│   ├── api/                  # API route handlers
+│   ├── verify-email/         # Email verification landing page
+│   └── layout.tsx            # Root layout + NextAuth provider
+├── components/               # Reusable components
+│   ├── ui/                   # Base Shadcn UI components
+│   ├── layout/               # Layout, sidebar, header, providers
+│   └── modal/                # Modal components
+├── contracts/                # Solidity smart contract + ABI (Voting.json)
+├── lib/                      # Utilities (prisma, supabase, firebase, email, actions, utils)
+├── prisma/                   # Prisma schema + seed
+├── sections/                 # Feature/page sections (vote, candidates, results, election, users, ...)
+├── hooks/                    # Custom React hooks
+├── constants/                # Navigation items, voting guide, FAQs
+├── types/                    # TypeScript type definitions
+├── scripts/deploy.js         # Hardhat deploy script
+├── test/Voting.test.js       # Contract unit tests
+├── auth.config.ts            # NextAuth configuration
+├── auth.ts                   # Server session helper
+└── middleware.ts             # Route protection & role redirects
 ```
 
 ## 📚 API Documentation
 
-### Authentication Endpoints
+### Authentication
 
-- `POST /api/auth/[...nextauth]` - NextAuth.js endpoints (signin, signout, session)
-- `POST /api/auth/signup` - New user registration
+- `POST /api/auth/signup` — Register a new user (sends verification email)
+- `POST /api/auth/verify-email` — Verify email using a token
+- `/api/auth/[...nextauth]` — NextAuth.js endpoints (sign-in, sign-out, session, callbacks)
 
-### User Management
+### User Management (admin)
 
-- `GET /api/users` - Get all users with role 'user' (admin only)
-- `POST /api/users` - Create new user by admin
-- `PUT /api/users/[id]` - Update user status (verify/unverify)
+- `GET /api/users` — List users with pagination (`page`, `limit`, `search`)
+- `POST /api/users` — Create a user
+- `PUT /api/users/[id]` — Update a user's status
+- `DELETE /api/users/[id]` — Delete a user
+- `POST /api/users/sync` — Sync users from campus SIM (currently mocked)
 
-### Candidates Management
+### Candidates
 
-- `GET /api/candidates` - Get all candidates
-- `POST /api/candidates` - Create new candidate with image upload (admin only)
-- `PUT /api/candidates/[id]` - Update candidate information and image
-- `DELETE /api/candidates/[id]` - Delete candidate (admin only)
+- `GET /api/candidates` — List all candidates
+- `POST /api/candidates` — Create a candidate with image upload (Supabase)
+- `PUT /api/candidates/[id]` — Update a candidate and its image
+- `DELETE /api/candidates/[id]` — Delete a candidate (and its image)
 
-### Voting System
+### Elections
 
-- `POST /api/vote` - Update user voting status after blockchain vote
-- `GET /api/user/vote-status` - Check if current user has voted
+- `GET /api/elections` — List all elections
+- `POST /api/elections` — Create a new election
+- `DELETE /api/elections/[id]` — Delete an election
+- `GET /api/election/settings` — Get the active election's settings (or by `?id=`)
+- `POST /api/election/settings` — Create/update election settings (name, schedule, candidates, active flag)
+- `GET /api/election/history` — Election history
+
+### Voting
+
+- `POST /api/vote` — Record a vote in the DB (after the on-chain transaction succeeds)
+- `GET /api/user/status` — Current user's status (verification, `hasVoted`, active election)
 
 ### Dashboard Statistics
 
-- `GET /api/dashboard/voters` - Get total count of registered voters
+- `GET /api/dashboard/voters` — Total registered voters
+- `GET /api/dashboard/turnout` — Total voters and voted count
+- `GET /api/dashboard/unverified-users` — Count of unverified users
+
+### Verification
+
+- `POST /api/verification/nim-verification` — Validate a NIM against eligible voters
+- `POST /api/verification/face-verification` — Compare KTM photo vs selfie (AWS Rekognition)
+- `POST /api/verification/set-verified` — Mark a user as verified
+
+## 🐳 Docker Deployment
+
+A `Dockerfile` and `docker-compose.yml` are provided. `docker-compose.yml` is mainly used to run the **Echidna** fuzzer:
+
+```bash
+npm run test:echidna
+# equivalent to:
+docker-compose run --rm echidna echidna contracts/EchidnaVotingTest.sol \
+  --contract EchidnaVotingTest --config echidna.yaml
+```
+
+To build and run the app itself:
+
+```bash
+docker build -t next-evoting-app .
+docker run -p 3000:3000 --env-file .env.local next-evoting-app
+```
 
 ## 🔐 Authentication
 
-The application uses **NextAuth.js** with the following features:
+The application uses **NextAuth.js** with:
 
-- **Credentials provider** (email/password)
-- **JWT sessions** for stateless authentication
-- **Role-based authorization** (user/admin)
-- **Route protection** via middleware
-- **Secure password hashing** with bcrypt
+- **Credentials provider** (email/password, bcrypt-hashed) and **Google OAuth**
+- **Prisma adapter** for account/session persistence
+- **JWT session strategy**
+- **Role-based authorization** (`user` / `admin`)
 
 ### User Roles
 
-- **User**: Can vote, view candidates, see results
-- **Admin**: Full access to management features
+- **User** — can vote, view candidates, and see results
+- **Admin** — full access to management features
+
+Route protection and redirects are handled in [middleware.ts](middleware.ts).
+
+## 🗄️ Database Schema
+
+Defined in [prisma/schema.prisma](prisma/schema.prisma):
+
+| Model                                       | Purpose                                                                                                                         |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `User`                                      | Account, role, `status`, `hasVoted`, `walletAddress`, verification token                                                        |
+| `Account` / `Session` / `VerificationToken` | NextAuth adapter models                                                                                                         |
+| `Candidate`                                 | `name`, `party`, `image`, `bio`                                                                                                 |
+| `EligibleVoter`                             | Eligible student list (`nim`, `name`, `faculty`)                                                                                |
+| `ElectionSetting`                           | Election metadata, schedule, `candidateIds`, `contractAddress`, active flag                                                     |
+| `ElectionVote`                              | Records _that_ a user voted (`userId`, `electionId`, `candidateId`, `txHash`) — unique per user/election, **no results stored** |
+
+## 🔒 Security Notes
+
+- **Results are never stored in the database** — the smart contract is the single source of truth.
+- **Security by isolation** — private keys and RPC URLs live only in `.env`, never hardcoded.
+- **Double-lock integrity** — the DB `ElectionVote` check is used first (gas efficiency) before the on-chain `hasVoted` check.
+- Face-verification payloads are **AES-encrypted** in transit to the server.
+- The **"Connect Wallet"** button is available only on the user dashboard, not in the admin area.
 
 ## 📄 Licensed To Universitas Putra Bangsa
 
-This project is licensed under the E-Voting by Universitas Putra Bangsa
-
-##
+This project is licensed under the E-Voting by Universitas Putra Bangsa.
